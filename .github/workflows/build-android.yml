@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -33,10 +33,45 @@ jobs:
         working-directory: android-app
         run: gradle assembleDebug
 
+      - name: Prepare release APK
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk dist/Pixel-Svitla.apk
+
+      - name: Publish latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "## Pixel-Svitla Android APK (${GITHUB_SHA::7})"
+            echo ""
+            echo "Офіційна debug-збірка нативного Android-додатку Pixel-Svitla."
+            echo ""
+            echo "### Встановлення"
+            echo "1. Завантажте **Pixel-Svitla.apk** нижче."
+            echo "2. Відкрийте APK на Android-пристрої та підтвердьте встановлення."
+            echo ""
+            echo "Вебверсія: https://kub-corporation.github.io/Pixel-Svitla/"
+          } > "$NOTES_FILE"
+
+          if gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit latest --repo "$GITHUB_REPOSITORY" \
+              --title "Pixel-Svitla latest" --notes-file "$NOTES_FILE"
+            gh release upload latest dist/Pixel-Svitla.apk --clobber \
+              --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create latest dist/Pixel-Svitla.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Pixel-Svitla latest" \
+              --notes-file "$NOTES_FILE"
+          fi
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Pixel-Svitla-Android
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/Pixel-Svitla.apk
           if-no-files-found: error
           retention-days: 30

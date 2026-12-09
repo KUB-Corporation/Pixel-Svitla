@@ -401,7 +401,7 @@ export default {
       return jsonResponse({
         name: "pixel-svitla-worker",
         status: "ok",
-        cron: "*/10 * * * *",
+        cron: "*/2 * * * *",
         trigger: "POST /trigger"
       });
     }

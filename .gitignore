@@ -1,4 +1,23 @@
-cloudflare-worker/node_modules/
-cloudflare-worker/.wrangler/
-cloudflare-worker/.dev.vars
-cloudflare-worker/.env
+# Node.js and Cloudflare Wrangler
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Android and Gradle
+.gradle/
+**/build/
+local.properties
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

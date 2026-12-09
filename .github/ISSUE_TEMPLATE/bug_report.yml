@@ -1,0 +1,39 @@
+name: Повідомити про помилку
+description: Повідомте про відтворювану проблему в Pixel-Svitla
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Переконайтеся, що немає відкритого issue про цю проблему. Не додавайте токени чи інші секрети.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Опис проблеми
+      description: Що сталося та якої поведінки ви очікували?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Кроки відтворення
+      placeholder: |
+        1. Відкрийте ...
+        2. Натисніть ...
+        3. Побачте помилку
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Середовище
+      description: Веб/PWA чи Android, версія ОС і браузер/пристрій
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Додаткові відомості
+      description: Додайте повідомлення про помилку або скриншот без персональних даних.

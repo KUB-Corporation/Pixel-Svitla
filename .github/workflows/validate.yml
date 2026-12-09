@@ -1,0 +1,52 @@
+name: Validate and test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.js"
+      - "cloudflare-worker/**"
+      - "eslint.config.js"
+      - ".github/workflows/validate.yml"
+      - ".github/scripts/validate-schedule.mjs"
+  pull_request:
+    paths:
+      - "**/*.js"
+      - "cloudflare-worker/**"
+      - "eslint.config.js"
+      - ".github/workflows/validate.yml"
+      - ".github/scripts/validate-schedule.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          while IFS= read -r file; do
+            node --check "$file"
+          done < <(git ls-files '*.js' '*.mjs')
+
+      - name: Lint JavaScript
+        run: npx --yes eslint@10.16.0 .
+
+      - name: Test Cloudflare Worker
+        run: npm test --prefix cloudflare-worker

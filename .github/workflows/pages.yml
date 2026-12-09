@@ -3,6 +3,8 @@ name: Deploy static site to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "data/schedule.json"
   workflow_dispatch:
 
 permissions:

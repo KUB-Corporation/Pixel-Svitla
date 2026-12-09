@@ -1,0 +1,34 @@
+name: Validate schedule data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/schedule.json"
+      - ".github/scripts/validate-schedule.mjs"
+      - ".github/workflows/validate-schedule.yml"
+  pull_request:
+    paths:
+      - "data/schedule.json"
+      - ".github/scripts/validate-schedule.mjs"
+      - ".github/workflows/validate-schedule.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate schedule JSON
+        run: node .github/scripts/validate-schedule.mjs

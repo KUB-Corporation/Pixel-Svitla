@@ -1,73 +1,116 @@
-# Pixel-Svitla
+<div align="center">
+  <img src="img/icons/logo.svg" alt="Pixel-Svitla" width="300" />
+  <h1>Pixel-Svitla</h1>
+  <p>Графіки погодинних відключень електроенергії у Хмельницькій області</p>
 
-Графіки погодинних відключень електроенергії у Хмельницькій області.
+  [![Cloudflare Worker](https://img.shields.io/badge/Cloudflare_Worker-cron_%2A%2F2_min-F38020?logo=cloudflare&logoColor=white)](cloudflare-worker/wrangler.toml)
+  [![GitHub Pages](https://github.com/KUB-Corporation/Pixel-Svitla/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/KUB-Corporation/Pixel-Svitla/actions/workflows/pages.yml)
+  [![Android Build](https://github.com/KUB-Corporation/Pixel-Svitla/actions/workflows/build-android.yml/badge.svg?branch=main)](https://github.com/KUB-Corporation/Pixel-Svitla/actions/workflows/build-android.yml)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+  **[Відкрити вебзастосунок](https://kub-corporation.github.io/Pixel-Svitla/)**
+</div>
+
+## Огляд
+
+Pixel-Svitla показує графіки погодинних відключень для черг Хмельницької області у вебзастосунку/PWA та нативному Android-застосунку. Джерелом графіків є [Хмельницькобленерго](https://hoe.com.ua/page/pogodinni-vidkljuchennja); опубліковані дані спільні для обох клієнтів.
 
 ## Архітектура
 
-Cloudflare Worker перевіряє офіційну сторінку Хмельницькобленерго кожні 2 хвилини (`*/2 * * * *`). Якщо графік змінився, Worker оновлює `data/schedule.json` у GitHub через Contents API. GitHub Pages публікує вебсайт/PWA; активна вкладка опитує JSON кожні 2 хвилини. Нативний Android-застосунок у `android-app/` завантажує ті самі дані та також оновлює відкритий екран кожні 2 хвилини. Фоновий Android `WorkManager` перевіряє зміни з системним мінімальним інтервалом 15 хвилин.
-
-```text
-Хмельницькобленерго
-        │ Cloudflare Worker (кожні 2 хв)
-        ▼
-GitHub data/schedule.json
-        ├── GitHub Pages → PWA
-        └── Android APK
+```mermaid
+flowchart LR
+    H["hoe.com.ua<br/>графік відключень"] -->|"перевірка кожні 2 хв"| W["Cloudflare Worker"]
+    W -->|"GitHub Contents API"| D["GitHub<br/>data/schedule.json"]
+    D -->|"raw JSON"| P["GitHub Pages<br/>PWA"]
+    D -->|"вбудовані дані + оновлення"| A["Нативний Android APK"]
 ```
 
-## Швидкий запуск
+Worker запускається за cron `*/2 * * * *`, зберігає стан у Cloudflare KV та оновлює `data/schedule.json` у GitHub лише коли дані змінилися. Відкрита вкладка вебзастосунку перевіряє оновлення кожні дві хвилини. Android-застосунок містить актуальні на момент збірки дані та може отримувати нові; фоновий періодичний моніторинг Android залежить від системних обмежень.
 
-### Веб/PWA
+## Можливості
 
-Відкрийте GitHub Pages: <https://kub-corporation.github.io/Pixel-Svitla/>.
+- Поточний стан електропостачання, найближча зміна та лічильник часу.
+- Графіки для черг і підчерг, включно з попередніми відключеннями та зміщеннями.
+- Вебзастосунок, який можна встановити як PWA, та нативний Android-застосунок.
+- Android-сповіщення про зміни стану й розклад.
+- Спільне JSON-джерело даних та автоматичне оновлення через Cloudflare Worker.
 
-Для локального перегляду з кореня репозиторію:
+## Структура проєкту
+
+| Шлях | Призначення |
+| --- | --- |
+| `index.html`, `js/`, `css/` | Вебзастосунок |
+| `manifest.webmanifest`, `sw.js` | Налаштування PWA та Service Worker |
+| `img/`, `fonts/` | Іконки, логотипи та шрифти |
+| `data/schedule.json` | Актуальні дані графіка |
+| `cloudflare-worker/` | Worker, cron, KV та тести |
+| `android-app/` | Нативний Android-застосунок і Gradle wrapper |
+| `.github/workflows/` | Перевірки, GitHub Pages та збірка APK |
+
+## Швидкий старт
+
+### Вебзастосунок
+
+Відкрийте [Pixel-Svitla на GitHub Pages](https://kub-corporation.github.io/Pixel-Svitla/). Для локального перегляду з кореня репозиторію запустіть:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Потім відкрийте <http://localhost:8000>. Для повноцінної роботи Service Worker використовуйте HTTPS або `localhost`.
+Перейдіть на <http://localhost:8000>. Service Worker працює на `localhost` або HTTPS.
 
-### Android APK
+### Збірка Android APK
 
-Потрібні JDK 17 та Android SDK. Із каталогу `android-app/`:
-
-```powershell
-.\gradlew.bat assembleDebug
-```
-
-Поточний `data/schedule.json` автоматично додається до APK під час збірки. APK буде створено тут: `android-app/app/build/outputs/apk/debug/app-debug.apk`. У GitHub Actions збірка запускається для змін Android-коду або `data/schedule.json`.
-
-## Налаштування Cloudflare Worker
-
-1. Установіть Node.js та авторизуйте Wrangler: `npx wrangler login`.
-2. Із `cloudflare-worker/` додайте секрет із правом `Contents: Read and write` для репозиторію:
-
-   ```powershell
-   npx wrangler secret put GITHUB_TOKEN
-   ```
-
-3. Переконайтеся, що KV namespace `SCHEDULE_KV` налаштований у `wrangler.toml`, і розгорніть Worker:
-
-   ```powershell
-   npx wrangler deploy
-   ```
-
-Секрет не зберігається в репозиторії. Для локального запуску використовуйте `cloudflare-worker/.dev.vars` і не додавайте цей файл до Git.
-
-## Перевірки
+Потрібні JDK 17 та Android SDK. У PowerShell з кореня репозиторію:
 
 ```powershell
 cd android-app
 .\gradlew.bat assembleDebug
 ```
 
-Запустити Worker-тести:
+APK з'явиться у `android-app/app/build/outputs/apk/debug/app-debug.apk`. Збірка автоматично пакує `data/schedule.json` у застосунок. У GitHub Actions APK також публікується як артефакт і завантажується до GitHub Release `latest`.
+
+### Перевірки локально
 
 ```powershell
 cd cloudflare-worker
+npm ci
 npm test
+cd ..
+node .github/scripts/validate-schedule.mjs
 ```
 
-Перевірити стан розгортання можна запитом `GET /health` Worker-а.
+CI також перевіряє синтаксис та лінтує JavaScript. Файли шрифтів у `fonts/` мають окремі ліцензії OFL у `fonts/licenses/`.
+
+## Розгортання Cloudflare Worker
+
+1. Встановіть Node.js і авторизуйте Wrangler: `npx wrangler login`.
+2. Створіть fine-grained GitHub token лише для `KUB-Corporation/Pixel-Svitla` із дозволом **Contents: Read and write** (дозвіл Metadata надається автоматично).
+3. У каталозі `cloudflare-worker/` передайте токен у секрет Cloudflare:
+
+   ```powershell
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+
+4. Перевірте налаштування KV namespace `SCHEDULE_KV` у `wrangler.toml` та розгорніть Worker:
+
+   ```powershell
+   npx wrangler deploy
+   ```
+
+Не додавайте токен до Git. Для локального запуску Worker використовуйте `cloudflare-worker/.dev.vars`; цей файл ігнорується Git.
+
+## Автоматизація
+
+- `validate.yml` перевіряє JavaScript і Worker-тести для змін коду.
+- `validate-schedule.yml` перевіряє `data/schedule.json` при його зміні, без запуску лінтера та Android-збірки.
+- `pages.yml` публікує вебзастосунок на GitHub Pages.
+- `build-android.yml` збирає Android APK при змінах `android-app/` або самого workflow. Оновлення лише `data/schedule.json`, які надходять від Worker, не запускають збірку APK.
+
+## Внесок і безпека
+
+Перед створенням pull request перегляньте [CONTRIBUTING.md](CONTRIBUTING.md). Інструкції з приватного повідомлення про вразливості наведені у [SECURITY.md](SECURITY.md).
+
+## Ліцензія
+
+Проєкт поширюється за ліцензією [MIT](LICENSE).

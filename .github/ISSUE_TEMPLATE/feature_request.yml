@@ -1,0 +1,25 @@
+name: Запропонувати покращення
+description: Запропонуйте функцію або зміну для Pixel-Svitla
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Яку проблему має вирішити пропозиція?
+      description: Опишіть контекст і потребу.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Запропоноване рішення
+      description: Як ця функція має працювати?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативи
+      description: Які інші рішення ви розглядали?

@@ -19,6 +19,7 @@ import com.kub.pixel_svitla.data.NotificationPreferences
 import com.kub.pixel_svitla.data.ScheduleDay
 import com.kub.pixel_svitla.data.ScheduleDocument
 import com.kub.pixel_svitla.data.SegmentState
+import com.kub.pixel_svitla.data.toClockText
 import com.kub.pixel_svitla.data.toMinutes
 import java.time.LocalDate
 import java.time.ZoneId

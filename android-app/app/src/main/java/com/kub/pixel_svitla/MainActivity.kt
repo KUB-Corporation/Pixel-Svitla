@@ -1,18 +1,19 @@
 package com.kub.pixel_svitla
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,6 +28,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -115,20 +119,26 @@ private val PowerPossible = Purple
 private val GolosFontFamily = FontFamily(
     Font(R.font.golos_400, FontWeight.Normal),
     Font(R.font.golos_500, FontWeight.Medium),
+    Font(R.font.golos_600, FontWeight.SemiBold),
     Font(R.font.golos_700, FontWeight.Bold)
 )
 private val DotoFontFamily = FontFamily(
     Font(R.font.doto_600, FontWeight.SemiBold),
-    Font(R.font.doto_700, FontWeight.Bold)
+    Font(R.font.doto_700, FontWeight.Bold),
+    Font(R.font.doto_800, FontWeight.ExtraBold)
 )
+private val Jersey10FontFamily = FontFamily(Font(R.font.jersey10_400, FontWeight.Normal))
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PixelNotifications.initialize(this)
         ScheduleMonitorWorker.ensureScheduled(this)
         ScheduleMonitorWorker.enqueueNow(this)
-        enableEdgeToEdge()
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode =
@@ -157,22 +167,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
-    }
-
     override fun onResume() {
         super.onResume()
         ScheduleMonitorWorker.enqueueNow(this)
-    }
-
-    private fun hideSystemBars() {
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
     }
 }
 
@@ -191,20 +188,42 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
     ) { granted ->
         val action = notificationPermissionAction
         notificationPermissionAction = null
-        if (granted) action?.invoke()
-        else Toast.makeText(
-            context,
-            "Надайте дозвіл на сповіщення в налаштуваннях Android",
-            Toast.LENGTH_LONG
-        ).show()
+        context.getSharedPreferences("pixel_svitla_permissions", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("notification_permission_denied", !granted)
+            .apply()
+        if (granted) {
+            action?.invoke()
+        } else {
+            Toast.makeText(
+                context,
+                "Надайте дозвіл на сповіщення в налаштуваннях Android",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    fun openNotificationSettings() {
+        context.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        )
     }
 
     fun applyNotificationChange(action: () -> Unit) {
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            openNotificationSettings()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
+            val permissionPreferences =
+                context.getSharedPreferences("pixel_svitla_permissions", Context.MODE_PRIVATE)
+            if (permissionPreferences.getBoolean("notification_permission_denied", false)) {
+                openNotificationSettings()
+                return
+            }
             notificationPermissionAction = action
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
@@ -243,6 +262,8 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
             onRefresh = viewModel::refresh,
             state = pullState,
             modifier = Modifier.fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -278,18 +299,7 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
                     else savePreferences()
                 },
                 onTest = {
-                    if (!viewModel.sendTestNotification()) {
-                        if (
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-                            PackageManager.PERMISSION_GRANTED
-                        ) {
-                            notificationPermissionAction = { viewModel.sendTestNotification() }
-                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            Toast.makeText(context, "Увімкніть сповіщення для Pixel-Svitla", Toast.LENGTH_LONG).show()
-                        }
-                    }
+                    applyNotificationChange { viewModel.sendTestNotification() }
                 }
             )
         }
@@ -314,12 +324,18 @@ private fun TopBar(
             painter = painterResource(R.drawable.pixel_icon_foreground),
             contentDescription = "Pixel",
             modifier = Modifier
-                .size(34.dp)
+                .size(35.dp)
                 .clip(RoundedCornerShape(10.dp)),
             contentScale = ContentScale.Crop
         )
         Spacer(Modifier.width(10.dp))
-        Text("Pixel", color = TextMain, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "Pixel",
+            color = TextMain,
+            fontFamily = Jersey10FontFamily,
+            fontSize = 24.sp,
+            letterSpacing = 1.6.sp
+        )
         Spacer(Modifier.weight(1f))
         Box {
             Surface(
@@ -570,7 +586,7 @@ private fun HeroCard(ui: ScheduleUiState, now: Instant) {
             color = TextMain,
             fontFamily = DotoFontFamily,
             fontSize = 46.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
             style = TextStyle(
                 shadow = androidx.compose.ui.graphics.Shadow(
@@ -765,7 +781,7 @@ private fun TimelineCard(ui: ScheduleUiState, now: Instant) {
             Spacer(Modifier.height(7.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf("00", "06", "12", "18", "24").forEach {
-                    Text(it, color = TextMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                    Text(it, color = TextMuted, fontSize = 10.sp, fontFamily = GolosFontFamily)
                 }
             }
             Spacer(Modifier.height(15.dp))
@@ -879,7 +895,7 @@ private fun IntervalRow(segment: TimelineSegment, day: ScheduleDay) {
         Text(
             "${segment.from} – ${segment.to}",
             color = TextMain,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = GolosFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 14.sp
         )

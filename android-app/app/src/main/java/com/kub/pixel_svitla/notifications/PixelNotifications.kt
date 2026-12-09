@@ -9,7 +9,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -41,6 +43,10 @@ object PixelNotifications {
     private const val POWER_ID = 5105
     private const val TEST_ID = 5106
     private val kyiv = ZoneId.of("Europe/Kyiv")
+
+    fun initialize(context: Context) {
+        ensureChannels(context)
+    }
 
     fun canPost(context: Context): Boolean =
         (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -128,7 +134,7 @@ object PixelNotifications {
         }
         val text = if (nextTime != null) "$status · зміна о $nextTime" else status
         val builder = NotificationCompat.Builder(context, STATUS_CHANNEL)
-            .setSmallIcon(R.drawable.pixel_icon_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF6852F0.toInt())
             .setContentTitle("Черга $queue")
             .setContentText(text)
@@ -138,6 +144,11 @@ object PixelNotifications {
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
+            .addAction(
+                R.drawable.ic_notification,
+                "Оновити",
+                refreshIntent(context)
+            )
         if (transitionAt != null && transitionAt.isAfter(now)) {
             builder
                 .setWhen(transitionAt.toInstant().toEpochMilli())
@@ -161,7 +172,7 @@ object PixelNotifications {
         if (!canPost(context)) return
         ensureChannels(context)
         val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.pixel_icon_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF6852F0.toInt())
             .setContentTitle(title)
             .setContentText(body)
@@ -184,14 +195,37 @@ object PixelNotifications {
         )
         manager.createNotificationChannel(
             NotificationChannel(CHANGE_CHANNEL, "Зміни графіка та розклад на завтра", NotificationManager.IMPORTANCE_HIGH)
+                .withSoundAndVibration()
         )
         manager.createNotificationChannel(
             NotificationChannel(POWER_CHANNEL, "Вимкнення та ввімкнення світла", NotificationManager.IMPORTANCE_HIGH)
+                .withSoundAndVibration()
         )
         manager.createNotificationChannel(
             NotificationChannel(REMINDER_CHANNEL, "Попередження за 15 хв до вимкнення", NotificationManager.IMPORTANCE_HIGH)
+                .withSoundAndVibration()
         )
     }
+
+    private fun NotificationChannel.withSoundAndVibration() = apply {
+        enableVibration(true)
+        setSound(
+            Settings.System.DEFAULT_NOTIFICATION_URI,
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        )
+    }
+
+    private fun refreshIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            5203,
+            Intent(context, ScheduleRefreshReceiver::class.java)
+                .setAction("com.kub.pixel_svitla.REFRESH_SCHEDULE"),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
     private fun launchIntent(context: Context, requestCode: Int): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -391,10 +425,17 @@ class PreOutageReceiver : BroadcastReceiver() {
                     repository.updateNotificationTracking { it.copy(lastReminder = key) }
                     PixelNotifications.showReminder(context, queue, from, to)
                 }
+
                 ScheduleMonitorWorker.enqueueNow(context)
             } finally {
                 pending.finish()
             }
         }
+    }
+}
+
+class ScheduleRefreshReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        ScheduleMonitorWorker.enqueueNow(context, manual = true)
     }
 }

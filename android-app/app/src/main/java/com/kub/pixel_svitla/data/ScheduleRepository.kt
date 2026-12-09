@@ -109,13 +109,19 @@ class ScheduleRepository(context: Context) {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
+    private val bundledSchedule by lazy(LazyThreadSafetyMode.NONE) {
+        appContext.assets.open("schedule.json").bufferedReader().use { reader ->
+            parseSchedule(reader.readText())
+                ?: throw IllegalStateException("Некоректний вбудований графік")
+        }
+    }
 
     val selectedQueue: Flow<String> = appContext.pixelDataStore.data.map { preferences ->
         preferences[queueKey]?.takeIf(QUEUE_IDS::contains) ?: "1.1"
     }
 
     val cachedSchedule: Flow<ScheduleDocument?> = appContext.pixelDataStore.data.map { preferences ->
-        preferences[scheduleJsonKey]?.let(::parseSchedule)
+        preferences[scheduleJsonKey]?.let(::parseSchedule) ?: bundledSchedule
     }
     val notificationPreferences: Flow<NotificationPreferences> =
         appContext.pixelDataStore.data.map { preferences ->

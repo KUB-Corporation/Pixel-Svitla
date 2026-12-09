@@ -461,6 +461,6 @@
 
 @media (display-mode: fullscreen) {
   .top-bar {
-    padding-top: 10px;
+    padding-top: calc(10px + max(env(safe-area-inset-top, 0px), var(--native-inset-top, 0px)));
   }
 }

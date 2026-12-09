@@ -1,4 +1,4 @@
-const CACHE_NAME = "pixel-svitla-v2";
+const CACHE_NAME = "pixel-svitla-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -25,7 +25,15 @@ const APP_SHELL = [
   "./img/icons/icon-192.png",
   "./img/icons/icon-512.png",
   "./img/icons/icon-maskable-512.png",
-  "./img/icons/favicon.ico"
+  "./img/icons/favicon.ico",
+  "./fonts/golos-text-400.ttf",
+  "./fonts/golos-text-500.ttf",
+  "./fonts/golos-text-600.ttf",
+  "./fonts/golos-text-700.ttf",
+  "./fonts/doto-600.ttf",
+  "./fonts/doto-700.ttf",
+  "./fonts/doto-800.ttf",
+  "./fonts/jersey10-400.ttf"
 ];
 
 function isJsonRequest(request, url) {

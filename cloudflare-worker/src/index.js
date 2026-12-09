@@ -405,10 +405,10 @@ export default {
       if (request.method !== "POST") {
         return jsonResponse({ error: "Use POST /trigger with a bearer token" }, 405);
       }
-      if (!env.TRIGGER_TOKEN) {
-        return jsonResponse({ error: "TRIGGER_TOKEN is not configured" }, 503);
+      if (!env.GITHUB_TOKEN) {
+        return jsonResponse({ error: "GITHUB_TOKEN is not configured" }, 503);
       }
-      if (request.headers.get("Authorization") !== `Bearer ${env.TRIGGER_TOKEN}`) {
+      if (request.headers.get("Authorization") !== `Bearer ${env.GITHUB_TOKEN}`) {
         return jsonResponse({ error: "Unauthorized" }, 401);
       }
       try {

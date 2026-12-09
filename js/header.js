@@ -64,21 +64,28 @@
   function setupSheetDialog(dialog, triggerBtn, closeBtn) {
     if (!dialog) return { open: () => {}, close: () => {} };
 
+    const panel = dialog.querySelector(".sheet-panel");
     const handle = dialog.querySelector(".sheet-handle");
     let dragStartY = null;
     let dragOffset = 0;
 
+    function isOpen() {
+      return dialog.classList.contains("is-open");
+    }
+
     function open() {
-      if (dialog.open) return;
+      if (isOpen()) return;
       dialog.classList.remove("is-closing");
-      dialog.style.removeProperty("transform");
+      if (panel) panel.style.removeProperty("transform");
       dialog.style.removeProperty("--sheet-offset");
-      dialog.showModal();
-      dialog.focus({ preventScroll: true });
+      dialog.classList.add("is-open");
+      dialog.setAttribute("aria-hidden", "false");
+      document.documentElement.classList.add("sheet-open");
+      document.body.classList.add("sheet-open");
     }
 
     function close(offset = 0) {
-      if (!dialog.open || dialog.classList.contains("is-closing")) return;
+      if (!isOpen() || dialog.classList.contains("is-closing")) return;
       dialog.style.setProperty("--sheet-offset", `${Math.max(0, offset)}px`);
       dialog.classList.add("is-closing");
     }
@@ -89,21 +96,24 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) close();
     });
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      close();
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) close();
     });
     dialog.addEventListener("animationend", (event) => {
       if (event.target !== dialog || !dialog.classList.contains("is-closing")) return;
-      dialog.close();
-      dialog.classList.remove("is-closing");
-      dialog.style.removeProperty("transform");
+      dialog.classList.remove("is-open", "is-closing");
+      dialog.setAttribute("aria-hidden", "true");
+      if (panel) panel.style.removeProperty("transform");
       dialog.style.removeProperty("--sheet-offset");
+      if (!document.querySelector(".sheet-dialog.is-open")) {
+        document.documentElement.classList.remove("sheet-open");
+        document.body.classList.remove("sheet-open");
+      }
     });
 
     if (handle) {
       handle.addEventListener("pointerdown", (event) => {
-        if (!dialog.open || dialog.classList.contains("is-closing")) return;
+        if (!isOpen() || dialog.classList.contains("is-closing")) return;
         dragStartY = event.clientY;
         dragOffset = 0;
         dialog.classList.add("dragging");
@@ -113,7 +123,7 @@
       handle.addEventListener("pointermove", (event) => {
         if (dragStartY === null) return;
         dragOffset = Math.max(0, event.clientY - dragStartY);
-        dialog.style.transform = `translateY(${dragOffset}px)`;
+        if (panel) panel.style.transform = `translateY(${dragOffset}px)`;
       });
 
       const finishDrag = (event, cancelled = false) => {
@@ -126,7 +136,7 @@
         if (!cancelled && dragOffset >= 90) {
           close(dragOffset);
         } else {
-          dialog.style.removeProperty("transform");
+          if (panel) panel.style.removeProperty("transform");
         }
         dragOffset = 0;
       };

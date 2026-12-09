@@ -3,7 +3,7 @@ body {
   min-height: 100dvh;
   font-family: var(--font-main);
   font-variant-numeric: tabular-nums;
-  background-color: var(--bg-base);
+  background-color: #0B0D17;
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow-top), transparent 70%),
     radial-gradient(circle at 85% 80%, var(--glow-secondary), transparent 50%);
@@ -118,8 +118,7 @@ body::before {
     overflow-x: hidden;
   }
 
-  .container,
-  .sheet-dialog {
+  .container {
     padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 

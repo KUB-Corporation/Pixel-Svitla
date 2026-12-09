@@ -84,6 +84,10 @@
   background: var(--accent);
 }
 
+.published-dot[hidden] {
+  display: none !important;
+}
+
 .day-tab:active,
 .share-button:active,
 .schedule-empty button:active {
@@ -104,19 +108,39 @@
 
 .balance-row {
   grid-column: 1 / -1;
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 12px;
-  padding: 2px 2px 0;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
 }
 
 .balance {
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
   color: var(--text-soft);
   font-size: 12px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .balance strong {
@@ -132,7 +156,12 @@
 .sync-status-wrap {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  order: 2;
+  margin-left: auto;
   gap: 6px;
+  min-width: 0;
 }
 
 .sync-status-text {
@@ -185,6 +214,10 @@
   background: var(--bg-surface);
   color: var(--muted);
   text-align: center;
+}
+
+.schedule-empty[hidden] {
+  display: none !important;
 }
 
 .schedule-empty-icon {
@@ -650,6 +683,12 @@
 .interval-row.off .interval-state i { background: var(--power-off); }
 .interval-row.possible .interval-state i { background: var(--power-possible); }
 
+@media (max-width: 768px) {
+  .balance-row {
+    column-gap: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .day-panel {
     gap: 6px;
@@ -664,11 +703,24 @@
   }
 
   .balance-row {
-    align-items: flex-start;
+    align-items: center;
+    gap: 7px 10px;
+    padding: 8px;
   }
 
   .balance {
-    white-space: normal;
+    font-size: 11px;
+  }
+
+  .balance span {
+    padding-inline: 3px;
+  }
+
+  .sync-status-text {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .timeline-card {
@@ -715,5 +767,20 @@
 
   .interval-time-current {
     font-size: 13px;
+  }
+}
+
+@container (max-width: 350px) {
+  .balance {
+    flex-basis: 100%;
+    width: auto;
+  }
+
+  .sync-status-wrap {
+    margin-left: auto;
+  }
+
+  #syncRefreshButton {
+    display: none;
   }
 }

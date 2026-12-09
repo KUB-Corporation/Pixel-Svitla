@@ -90,7 +90,9 @@
     nowMarkerEl: null,
     visualSegments: [],
     boundaryItems: [],
-    tomorrowBoundaryItems: []
+    tomorrowBoundaryItems: [],
+    reminderTimer: 0,
+    powerBoundaryTimer: 0
   };
 
   const dayOffsets = {
@@ -1708,24 +1710,210 @@
     }));
   }
 
-  function notifyBrowserScheduleChanged() {
-    if (window.PixelSvitlaNative || typeof window.Notification !== "function") return;
-    try {
-      if (localStorage.getItem("pixel-svitla.notifyScheduleEnabled") !== "true") return;
-      if (window.Notification.permission !== "granted") return;
-      const notification = new window.Notification(`Графік змінено · Черга ${state.queue}`, {
-        body: "Перевірте актуальний розклад на сьогодні та завтра.",
-        icon: "./img/icons/icon.svg",
-        tag: `pixel-svitla-schedule-${state.queue}`
-      });
-      notification.onclick = () => {
-        window.focus();
-        notification.close();
-      };
-    } catch (error) {
-      console.error("Could not show schedule-change notification", error);
+    function scheduleDaySignature(payload, queue, dayName) {
+      if (!payload || !queue) return null;
+      const date = targetDate(dayName);
+      const record = collectRecords(payload).get(date);
+      const sourceStatus = record?.sourceStatus;
+      if (!record || (sourceStatus !== "live" && sourceStatus !== "no_outages")) {
+        return null;
+      }
+      const intervals = normalizeIntervals(rawQueueIntervals(record.queues?.[queue]), sourceStatus);
+      return intervals.length
+        ? JSON.stringify(intervals.map(({ start, end, status }) => `${start}-${end}:${status}`))
+        : null;
     }
-  }
+
+    function notificationEnabled(key) {
+    try {
+        return localStorage.getItem(key) === "true";
+      } catch {
+        return false;
+      }
+    }
+
+    async function showBrowserNotification(title, body, tag) {
+      if (window.PixelSvitlaNative || typeof window.Notification !== "function") return false;
+      if (window.Notification.permission !== "granted") return false;
+      const options = {
+        body,
+        icon: "./img/icons/icon-192.png",
+        badge: "./img/icons/icon-32.png",
+        tag,
+        renotify: false
+      };
+      try {
+        if ("serviceWorker" in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          await registration.showNotification(title, options);
+        } else {
+          const notification = new window.Notification(title, options);
+          notification.onclick = () => {
+            window.focus();
+            notification.close();
+          };
+        }
+        return true;
+      } catch (error) {
+        console.error("Could not show schedule notification", error);
+        return false;
+      }
+    }
+
+    function notifyBrowserScheduleChanged(previousPayload, payload) {
+      if (!notificationEnabled("pixel-svitla.notifyScheduleEnabled")) return;
+      const tomorrowKey = "pixel-svitla.notify.tomorrow";
+      const changeKey = "pixel-svitla.notify.schedule-change";
+      const tomorrowSignature = scheduleDaySignature(payload, state.queue, "tomorrow");
+      const todaySignature = scheduleDaySignature(payload, state.queue, "today");
+      const oldTomorrowSignature = scheduleDaySignature(previousPayload, state.queue, "tomorrow");
+      const oldTodaySignature = scheduleDaySignature(previousPayload, state.queue, "today");
+
+      if (!oldTomorrowSignature && tomorrowSignature) {
+        const signature = `${targetDate("tomorrow")}:${tomorrowSignature}`;
+        if (safeNotificationKey(tomorrowKey) !== signature) {
+          persistNotificationKey(tomorrowKey, signature);
+          void showBrowserNotification(
+            `Графік на завтра · Черга ${state.queue}`,
+            summarizeNotificationDay(payload, "tomorrow"),
+            `pixel-svitla-tomorrow-${state.queue}`
+          );
+        }
+      }
+
+      const todayChanged = oldTodaySignature !== todaySignature && Boolean(oldTodaySignature || todaySignature);
+      const tomorrowChanged = Boolean(oldTomorrowSignature) &&
+        oldTomorrowSignature !== tomorrowSignature;
+      if (todayChanged || tomorrowChanged) {
+        const signature = `${targetDate("today")}:${todaySignature || "removed"}|${targetDate("tomorrow")}:${tomorrowSignature || "removed"}`;
+        if (safeNotificationKey(changeKey) !== signature) {
+          persistNotificationKey(changeKey, signature);
+          const summary = todayChanged && tomorrowChanged
+            ? `Сьогодні: ${summarizeNotificationDay(payload, "today")} · Завтра: ${summarizeNotificationDay(payload, "tomorrow")}`
+            : todayChanged
+              ? summarizeNotificationDay(payload, "today")
+              : `Завтра: ${summarizeNotificationDay(payload, "tomorrow")}`;
+          void showBrowserNotification(
+            `Графік змінено · Черга ${state.queue}`,
+            summary,
+            `pixel-svitla-schedule-${state.queue}`
+          );
+        }
+      }
+    }
+
+    function safeNotificationKey(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function persistNotificationKey(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // Notification deduplication is best-effort when storage is unavailable.
+      }
+    }
+
+    function summarizeNotificationDay(payload, dayName) {
+      const signature = scheduleDaySignature(payload, state.queue, dayName);
+      if (!signature) return "Графік знято";
+      const intervals = JSON.parse(signature).map((value) => {
+        const [range, status] = value.split(":");
+        const [start, end] = range.split("-").map(Number);
+        return { start, end, status };
+      }).filter(({ status }) => status === "off" || status === "possible");
+      if (!intervals.length) return "Відключень не заплановано";
+      return `Вимкнення: ${intervals.map(({ start, end }) =>
+        `${formatTime(start)}–${formatTime(end, end === 1440)}`
+      ).join(", ")}`;
+    }
+
+    function updateBrowserOutageReminder() {
+      window.clearTimeout(state.reminderTimer);
+      state.reminderTimer = 0;
+      if (!notificationEnabled("pixel-svitla.warn15MinEnabled")) return;
+      const now = currentKyivClock();
+      let schedule = readDaySchedule("today");
+      let targetOffset = -now.minuteExact;
+      let nextOutage = schedule.published ? schedule.intervals.find((item) =>
+        item.start > now.minuteExact && (item.status === "off" || item.status === "possible")
+      ) : null;
+      if (!nextOutage) {
+        schedule = readDaySchedule("tomorrow");
+        if (!schedule.published) return;
+        nextOutage = schedule.intervals.find((item) => item.status === "off" || item.status === "possible");
+        targetOffset = 1440 - now.minuteExact;
+      }
+      if (!nextOutage) return;
+      const reminderAt = Date.now() + (targetOffset + nextOutage.start - 15) * 60_000;
+      if (reminderAt <= Date.now()) return;
+      const startLabel = formatTime(nextOutage.start);
+      const endLabel = formatTime(nextOutage.end, nextOutage.end === 1440);
+      const key = `pixel-svitla.notify.reminded.${state.queue}`;
+      const signature = `${schedule.date}:${startLabel}`;
+      if (safeNotificationKey(key) === signature) return;
+      state.reminderTimer = window.setTimeout(() => {
+        persistNotificationKey(key, signature);
+        void showBrowserNotification(
+          `Через 15 хв вимкнення · Черга ${state.queue}`,
+          `З ${startLabel} до ${endLabel}`,
+          `pixel-svitla-reminder-${state.queue}`
+        );
+        updateBrowserOutageReminder();
+      }, Math.min(reminderAt - Date.now(), 2_147_000_000));
+    }
+
+    function updateBrowserPowerBoundary() {
+      window.clearTimeout(state.powerBoundaryTimer);
+      state.powerBoundaryTimer = 0;
+      if (!notificationEnabled("pixel-svitla.notifyPowerEventsEnabled")) return;
+      const schedule = readDaySchedule("today");
+      if (!schedule.published) return;
+      const now = currentKyivClock();
+      const current = schedule.intervals.find((item) =>
+        item.start <= now.minuteExact && now.minuteExact < item.end
+      );
+      if (!current) return;
+      let next = schedule.intervals.find((item) =>
+        item.start >= current.end && item.status !== current.status
+      );
+      let minutesUntilBoundary = current.end - now.minuteExact;
+      if (!next && current.end === 1440) {
+        const tomorrow = readDaySchedule("tomorrow");
+        next = tomorrow.published && tomorrow.intervals.find((item) => item.status !== current.status);
+        if (next) minutesUntilBoundary = 1440 - now.minuteExact + next.start;
+      }
+      if (!next) return;
+      const boundaryAt = Date.now() + minutesUntilBoundary * 60_000 + 1_000;
+      state.powerBoundaryTimer = window.setTimeout(() => {
+        const currentMinute = currentKyivClock().minuteExact;
+        const active = readDaySchedule("today").intervals.find((item) =>
+          item.start <= currentMinute && currentMinute < item.end
+        );
+        if (active) {
+          const wasOff = current.status === "off" || current.status === "possible";
+          const isOff = active.status === "off" || active.status === "possible";
+          if (wasOff !== isOff) {
+            const key = `pixel-svitla.notify.power.${state.queue}`;
+            const signature = `${targetDate("today")}:${active.start}:${isOff ? "off" : "on"}`;
+            if (safeNotificationKey(key) !== signature) {
+              persistNotificationKey(key, signature);
+              void showBrowserNotification(
+                isOff ? `Світло вимкнено · Черга ${state.queue}` : `Світло з'явилося · Черга ${state.queue}`,
+                isOff ? `Очікуване ввімкнення о ${formatTime(active.end, active.end === 1440)}` : `Наступне вимкнення о ${formatTime(active.end, active.end === 1440)}`,
+                `pixel-svitla-power-${state.queue}`
+              );
+            }
+          }
+        }
+        render();
+        updateBrowserPowerBoundary();
+      }, Math.max(0, boundaryAt - Date.now()));
+    }
 
   async function fetchFirstValidPayload() {
     let lastError = null;
@@ -1756,6 +1944,7 @@
     try {
       const prevSig = payloadSignature(state.schedule);
       const prevQueueSig = queueScheduleSignature(state.schedule, state.queue);
+      const previousPayload = state.schedule;
       const { rawText, schedule } = await fetchFirstValidPayload();
       const accepted = !state.schedule || isPayloadFresher(schedule, state.schedule);
       const nextSig = payloadSignature(schedule);
@@ -1776,7 +1965,11 @@
         } catch {
           // Native bridge is optional.
         }
-        if (queueChanged) notifyBrowserScheduleChanged();
+        if (queueChanged) {
+          notifyBrowserScheduleChanged(previousPayload, schedule);
+        }
+        updateBrowserOutageReminder();
+        updateBrowserPowerBoundary();
       }
 
       const statusMsg = !accepted
@@ -1869,6 +2062,8 @@
   render();
   setupPullToRefresh();
   if (state.queue) fetchStatus(false);
+  updateBrowserOutageReminder();
+  updateBrowserPowerBoundary();
 
   elements.yesterdayTab.addEventListener("click", () => setDay("yesterday"));
   elements.todayTab.addEventListener("click", () => setDay("today"));
@@ -1901,7 +2096,20 @@
   window.addEventListener("pixel-svitla:refresh", (event) => {
     refreshSchedule(Boolean(event.detail?.manual ?? true));
   });
-  window.addEventListener("pixel-svitla:timeboundary", render);
+  window.addEventListener("pixel-svitla:timeboundary", () => {
+    render();
+    updateBrowserPowerBoundary();
+  });
+  window.addEventListener("pixel-svitla:notifications-changed", () => {
+    updateBrowserOutageReminder();
+    updateBrowserPowerBoundary();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      updateBrowserOutageReminder();
+      updateBrowserPowerBoundary();
+    }
+  });
   window.addEventListener("pixel-svitla:status-updated", () => {
     const nativeStatus = getNativeStatus();
     if (nativeStatus) updateScheduleData(nativeStatus);

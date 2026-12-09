@@ -143,6 +143,8 @@
 .sheet-dialog {
   position: fixed;
   inset: auto 0 0;
+  -webkit-user-select: none;
+  user-select: none;
   width: min(100%, var(--container-max-width));
   max-width: 560px;
   max-height: 90dvh;
@@ -454,5 +456,11 @@
 
   .logo-text {
     font-size: 1.55rem;
+  }
+}
+
+@media (display-mode: fullscreen) {
+  .top-bar {
+    padding-top: 10px;
   }
 }

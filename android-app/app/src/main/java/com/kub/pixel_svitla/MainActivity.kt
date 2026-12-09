@@ -1,9 +1,18 @@
 package com.kub.pixel_svitla
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,21 +22,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,7 +44,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -64,6 +75,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -71,6 +83,7 @@ import com.kub.pixel_svitla.data.ScheduleDay
 import com.kub.pixel_svitla.data.ScheduleDocument
 import com.kub.pixel_svitla.data.ScheduleRecord
 import com.kub.pixel_svitla.data.ScheduleUiState
+import com.kub.pixel_svitla.data.NotificationPreferences
 import com.kub.pixel_svitla.data.SegmentState
 import com.kub.pixel_svitla.data.TimelineSegment
 import com.kub.pixel_svitla.data.formatHours
@@ -85,6 +98,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.kub.pixel_svitla.notifications.PixelNotifications
+import com.kub.pixel_svitla.notifications.ScheduleMonitorWorker
 
 private val Base = Color(0xFF080818)
 private val Card = Color(0xB8101028)
@@ -110,7 +125,16 @@ private val DotoFontFamily = FontFamily(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScheduleMonitorWorker.ensureScheduled(this)
+        ScheduleMonitorWorker.enqueueNow(this)
         enableEdgeToEdge()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
                 primary = Purple,
@@ -132,6 +156,24 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ScheduleMonitorWorker.enqueueNow(this)
+    }
+
+    private fun hideSystemBars() {
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -141,6 +183,34 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
     var now by remember { mutableStateOf(Instant.now()) }
     val pullState = rememberPullToRefreshState()
     val lifecycleOwner = LocalLifecycleOwner.current
+    var settingsOpen by remember { mutableStateOf(false) }
+    var notificationPermissionAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val action = notificationPermissionAction
+        notificationPermissionAction = null
+        if (granted) action?.invoke()
+        else Toast.makeText(
+            context,
+            "Надайте дозвіл на сповіщення в налаштуваннях Android",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    fun applyNotificationChange(action: () -> Unit) {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionAction = action
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            action()
+        }
+    }
 
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -179,18 +249,49 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 10.dp,
-                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 20.dp
+                    top = 10.dp,
+                    bottom = 20.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                item { TopBar(ui, viewModel::selectQueue, viewModel::refresh) }
+                item { TopBar(ui, viewModel::selectQueue, viewModel::refresh) { settingsOpen = true } }
                 item { HeroCard(ui, now) }
-                item { DayTabs(ui.selectedDay, viewModel::selectDay) }
-                item { StatsCard(ui, now) }
+                item { DayTabs(ui, viewModel::selectDay) }
+                item { StatsCard(ui, viewModel::refresh) }
                 item { TimelineCard(ui, now) }
                 item { IntervalListCard(ui, now) }
             }
+        }
+        if (settingsOpen) {
+            NotificationSettingsDialog(
+                preferences = ui.notifications,
+                onDismiss = { settingsOpen = false },
+                onChange = { schedule, power, reminder ->
+                    val enablingNotification =
+                        (schedule && !ui.notifications.scheduleChanges) ||
+                            (power && !ui.notifications.powerEvents) ||
+                            (reminder && !ui.notifications.outageReminder)
+                    val savePreferences = {
+                        viewModel.setNotificationPreferences(schedule, power, reminder)
+                    }
+                    if (enablingNotification) applyNotificationChange(savePreferences)
+                    else savePreferences()
+                },
+                onTest = {
+                    if (!viewModel.sendTestNotification()) {
+                        if (
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notificationPermissionAction = { viewModel.sendTestNotification() }
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            Toast.makeText(context, "Увімкніть сповіщення для Pixel-Svitla", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            )
         }
     }
 }
@@ -199,7 +300,8 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
 private fun TopBar(
     ui: ScheduleUiState,
     onQueueSelected: (String) -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onSettings: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
@@ -255,6 +357,84 @@ private fun TopBar(
         IconButton(onClick = onRefresh, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Default.Refresh, contentDescription = "Оновити", tint = TextMain)
         }
+        IconButton(onClick = onSettings, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Default.Settings, contentDescription = "Налаштування сповіщень", tint = TextMain)
+        }
+    }
+}
+
+@Composable
+private fun NotificationSettingsDialog(
+    preferences: NotificationPreferences,
+    onDismiss: () -> Unit,
+    onChange: (Boolean, Boolean, Boolean) -> Unit,
+    onTest: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Сповіщення та система", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(230.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                NotificationSettingRow(
+                    "Зміни графіка та розклад на завтра",
+                    preferences.scheduleChanges
+                ) {
+                    onChange(it, preferences.powerEvents, preferences.outageReminder)
+                }
+                NotificationSettingRow(
+                    "Вимкнення та ввімкнення світла",
+                    preferences.powerEvents
+                ) {
+                    onChange(preferences.scheduleChanges, it, preferences.outageReminder)
+                }
+                NotificationSettingRow(
+                    "Попередження за 15 хв до вимкнення",
+                    preferences.outageReminder
+                ) {
+                    onChange(preferences.scheduleChanges, preferences.powerEvents, it)
+                }
+                Text(
+                    "Фонове оновлення графіка виконується Android у межах системного інтервалу (від 15 хв).",
+                    color = TextMuted,
+                    fontSize = 11.sp
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onTest) {
+                Text("Тестове сповіщення", color = PurpleLight)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Закрити", color = TextMuted)
+            }
+        },
+        containerColor = Base,
+        titleContentColor = TextMain,
+        textContentColor = TextMain
+    )
+}
+
+@Composable
+private fun NotificationSettingRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(label, modifier = Modifier.weight(1f), color = TextMain, fontSize = 13.sp)
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -270,28 +450,41 @@ private fun HeroCard(ui: ScheduleUiState, now: Instant) {
         val end = part.to.toMinutes()
         start != null && end != null && todayMinute >= start && todayMinute < end
     }
-    val light = when {
-        segment != null -> segment.state == SegmentState.ON
-        else -> queue?.lightOn
+    val powerState = when {
+        segment != null -> segment.state
+        queue?.lightOn == true -> SegmentState.ON
+        queue?.lightOn == false -> SegmentState.OFF
+        else -> SegmentState.UNKNOWN
     }
-    val tint = when (light) {
-        true -> PowerOn
-        false -> PowerOff
-        null -> TextMuted
+    val tint = when (powerState) {
+        SegmentState.ON -> PowerOn
+        SegmentState.OFF -> PowerOff
+        SegmentState.POSSIBLE -> PowerPossible
+        SegmentState.UNKNOWN -> TextMuted
     }
-    val nextChange = segment?.to?.toMinutes()
-        ?: queue?.timeline?.firstOrNull { (it.from.toMinutes() ?: -1) > todayMinute }
-            ?.from?.toMinutes()
-    val timer = if (nextChange != null) {
+    val nextTodayChange = queue?.timeline?.firstOrNull {
+        val start = it.from.toMinutes()
+        start != null && start > todayMinute && it.state != powerState
+    }
+    val tomorrowQueue = ui.schedule?.record(ScheduleDay.TOMORROW)?.queues?.get(ui.selectedQueue)
+    val nextTomorrowChange = if (nextTodayChange == null) {
+        tomorrowQueue?.timeline?.firstOrNull { it.state != powerState }
+    } else null
+    val nextChangeOffset = nextTodayChange?.from?.toMinutes()
+        ?: nextTomorrowChange?.from?.toMinutes()?.plus(1440)
+    val nextChange = nextChangeOffset?.rem(1440)
+    val nextChangeState = nextTodayChange?.state ?: nextTomorrowChange?.state
+    val timer = if (nextChangeOffset != null) {
         val date = LocalDate.now(ZoneId.of("Europe/Kyiv"))
         val target = date.atStartOfDay(ZoneId.of("Europe/Kyiv")).toInstant()
-            .plusSeconds(nextChange * 60L)
+            .plusSeconds(nextChangeOffset * 60L)
         countdownUntil(target, now)
     } else "--:--:--"
-    val title = when (light) {
-        true -> "Є світло"
-        false -> "Немає світла"
-        null -> "Очікування оновлення графіка"
+    val title = when (powerState) {
+        SegmentState.ON -> "Є світло"
+        SegmentState.OFF -> "Немає світла"
+        SegmentState.POSSIBLE -> "Можливе відключення"
+        SegmentState.UNKNOWN -> "Очікування оновлення графіка"
     }
     val currentSegmentEnd = segment?.to
     val currentSegmentStart = segment?.from
@@ -316,7 +509,7 @@ private fun HeroCard(ui: ScheduleUiState, now: Instant) {
                     var x = 0f
                     while (x < size.width) {
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.045f),
+                            color = Color.White.copy(alpha = 0.06f),
                             radius = radius,
                             center = Offset(x, y)
                         )
@@ -352,7 +545,14 @@ private fun HeroCard(ui: ScheduleUiState, now: Instant) {
         }
         Spacer(Modifier.height(18.dp))
         Text(
-            if (light == true) "Наступне відключення" else "Наступне увімкнення",
+            when {
+                nextChangeOffset == null -> "Дані про наступну зміну відсутні"
+                powerState == SegmentState.ON && nextChangeState == SegmentState.POSSIBLE ->
+                    "Можливе відключення"
+                powerState == SegmentState.ON -> "Наступне відключення"
+                powerState == SegmentState.POSSIBLE -> "Можлива зміна стану"
+                else -> "Наступне увімкнення"
+            },
             color = TextMain,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
@@ -403,7 +603,7 @@ private fun HeroCard(ui: ScheduleUiState, now: Instant) {
 }
 
 @Composable
-private fun DayTabs(day: ScheduleDay, onDaySelected: (ScheduleDay) -> Unit) {
+private fun DayTabs(ui: ScheduleUiState, onDaySelected: (ScheduleDay) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -413,7 +613,10 @@ private fun DayTabs(day: ScheduleDay, onDaySelected: (ScheduleDay) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         ScheduleDay.entries.forEach { option ->
-            val active = option == day
+            val active = option == ui.selectedDay
+            val hasSchedule = ui.schedule?.record(option)
+                ?.takeIf { it.sourceStatus == "live" || it.sourceStatus == "no_outages" }
+                ?.queues?.get(ui.selectedQueue)?.published == true
             Surface(
                 onClick = { onDaySelected(option) },
                 modifier = Modifier.weight(1f),
@@ -425,12 +628,23 @@ private fun DayTabs(day: ScheduleDay, onDaySelected: (ScheduleDay) -> Unit) {
                     modifier = Modifier.padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        option.label,
-                        color = if (active) TextMain else TextMuted,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            option.label,
+                            color = if (active) TextMain else TextMuted,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (hasSchedule) {
+                            Spacer(Modifier.width(5.dp))
+                            Box(
+                                Modifier
+                                    .size(5.dp)
+                                    .clip(CircleShape)
+                                    .background(if (active) PurpleLight else TextMuted)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -438,7 +652,7 @@ private fun DayTabs(day: ScheduleDay, onDaySelected: (ScheduleDay) -> Unit) {
 }
 
 @Composable
-private fun StatsCard(ui: ScheduleUiState, now: Instant) {
+private fun StatsCard(ui: ScheduleUiState, onRefresh: () -> Unit) {
     val record = ui.schedule?.record(ui.selectedDay)
     val queue = record?.queues?.get(ui.selectedQueue)
     val timeline = queue?.timeline.orEmpty()
@@ -469,6 +683,34 @@ private fun StatsCard(ui: ScheduleUiState, now: Instant) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatPill("Зі світлом", if (queue == null) "—" else formatHours(onMinutes), PowerOn, Modifier.weight(1f))
             StatPill("Без світла", if (queue == null) "—" else formatHours(offMinutes), PowerOff, Modifier.weight(1f))
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                ui.syncStatus,
+                modifier = Modifier.weight(1f),
+                color = when {
+                    ui.lastError != null -> PowerOff
+                    ui.syncStatus == "Оновлено щойно" -> PowerOn
+                    else -> TextMuted
+                },
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            IconButton(
+                onClick = onRefresh,
+                modifier = Modifier.size(44.dp),
+                enabled = !ui.isRefreshing
+            ) {
+                Icon(
+                    Icons.Default.Refresh,
+                    contentDescription = "Оновити дані графіка",
+                    tint = TextMain
+                )
+            }
         }
         if (ui.lastError != null) {
             Spacer(Modifier.height(9.dp))
@@ -527,9 +769,21 @@ private fun TimelineCard(ui: ScheduleUiState, now: Instant) {
                 }
             }
             Spacer(Modifier.height(15.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                LegendDot("Світло є", PowerOn)
-                LegendDot("Світла немає", PowerOff)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    LegendDot("Світло є", PowerOn)
+                    LegendDot("Світла немає", PowerOff)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    LegendDot("Можливе", PowerPossible)
+                    LegendDot("Немає даних", TextMuted)
+                }
             }
         }
     }

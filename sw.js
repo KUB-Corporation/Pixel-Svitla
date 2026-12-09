@@ -1,4 +1,4 @@
-const CACHE_NAME = "pixel-svitla-v1";
+const CACHE_NAME = "pixel-svitla-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -50,6 +50,22 @@ self.addEventListener("activate", (event) => {
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if ("focus" in client) {
+        await client.focus();
+        return;
+      }
+    }
+    if (self.clients.openWindow) {
+      await self.clients.openWindow(new URL("./index.html", self.registration.scope).href);
+    }
+  })());
 });
 
 self.addEventListener("fetch", (event) => {

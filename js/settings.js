@@ -66,7 +66,7 @@
       let enabled = event.currentTarget.checked;
       const requestedEnabled = enabled;
       const nativeSetter = window.PixelSvitlaNative?.[cfg.nativeSet];
-      if (cfg.id === "notifyScheduleToggle" && enabled && typeof nativeSetter !== "function") {
+      if (enabled && typeof nativeSetter !== "function") {
         if (typeof window.Notification !== "function") {
           enabled = false;
           window.PixelSvitlaUI.showToast("Цей браузер не підтримує сповіщення");
@@ -104,6 +104,7 @@
       } catch {
         // Ignore native bridge errors.
       }
+      window.dispatchEvent(new CustomEvent("pixel-svitla:notifications-changed"));
       if (cfg.id !== "notifyScheduleToggle" || enabled || !requestedEnabled) {
         window.PixelSvitlaUI.showToast(enabled ? cfg.onMessage : cfg.offMessage);
       }

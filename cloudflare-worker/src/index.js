@@ -199,7 +199,7 @@ function getRecordForDate(document, date) {
   return null;
 }
 
-function buildDocument(parsed, previous, now = new Date()) {
+export function buildDocument(parsed, previous, now = new Date()) {
   const todayDate = kyivDate(now);
   const tomorrowDate = addDays(todayDate, 1);
   const yesterdayDate = addDays(todayDate, -1);
@@ -283,12 +283,16 @@ async function fetchSource(url, fetchImpl = fetch, sleep = (ms) => new Promise((
       });
       if (!response.ok) {
         const error = new Error(`Source returned HTTP ${response.status}`);
-        if (response.status < 500 && response.status !== 429) throw error;
+        if (response.status < 500 && response.status !== 429) {
+          error.retryable = false;
+          throw error;
+        }
         lastError = error;
       } else {
         return await response.text();
       }
     } catch (error) {
+      if (error.retryable === false) throw error;
       lastError = error;
     }
     if (attempt < 3) await sleep(500 * attempt);

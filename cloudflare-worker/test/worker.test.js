@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseScheduleHtml, schedulesEqual } from "../src/index.js";
+import { buildDocument, parseScheduleHtml, schedulesEqual } from "../src/index.js";
 
 const sourceHtml = `
   <h2>Погодинні відключення</h2>
@@ -54,4 +54,15 @@ test("schedule comparison ignores timestamps only", () => {
     { queues: { "1.1": { outage: "10:00" } } },
     { queues: { "1.1": { outage: "11:00" } } }
   ), false);
+});
+
+test("builds the site-compatible day and queue structure", () => {
+  const parsed = parseScheduleHtml(sourceHtml);
+  const document = buildDocument(parsed, null, new Date("2026-12-09T12:00:00.000Z"));
+  assert.equal(document.date, "2026-12-09");
+  assert.equal(document.sourceStatus, "live");
+  assert.equal(Object.keys(document.queues).length, 12);
+  assert.deepEqual(document.queues["1.1"].outages[0], { from: "05:00", to: "08:00" });
+  assert.equal(document.today.date, "2026-12-09");
+  assert.equal(document.tomorrow.sourceStatus, "not_published");
 });

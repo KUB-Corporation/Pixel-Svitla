@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel-Svitlo</string>
+    <string name="brand_title">Pixel-Svitlo</string>
+    <string name="queue_prefix">Черга</string>
+    <string name="settings_cd">Налаштування</string>
+    <string name="refresh_cd">Оновити</string>
+    <string name="share_cd">Поділитися графіком</string>
+    <string name="source_note_base">Дані графіка: Хмельницькобленерго</string>
+</resources>

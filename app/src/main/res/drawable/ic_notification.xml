@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Monochrome pixel-art 4-point star silhouette matching icon-512.png -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.5,2h1v3h1v2h1v1h1v1h1v1h2v1h3v1h-3v1h-2v1h-1v1h-1v1h-1v2h-1v3h-1v-3h-1v-2h-1v-1h-1v-1h-1v-1h-2v-1h-3v-1h3v-1h2v-1h1v-1h1v-1h1v-2h1z" />
+</vector>

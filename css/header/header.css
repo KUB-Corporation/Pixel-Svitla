@@ -140,25 +140,29 @@
   }
 }
 
+html.sheet-open,
+body.sheet-open {
+  overflow: hidden;
+}
+
 .sheet-dialog {
   position: fixed;
   inset: 0;
+  z-index: 1000;
   display: none;
   align-items: flex-end;
   justify-content: center;
   -webkit-user-select: none;
   user-select: none;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   max-width: none;
-  max-height: 100vh;
-  max-height: 100dvh;
+  max-height: none;
   overflow: hidden;
   margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: rgba(6, 10, 22, 0.78);
   color: var(--text-main);
   visibility: hidden;
   pointer-events: none;
@@ -168,51 +172,40 @@
     visibility var(--dur-normal) linear;
 }
 
-.sheet-dialog:not([open]) {
+.sheet-dialog:not(.is-open) {
   display: none;
 }
 
 .sheet-panel {
   width: min(100%, 560px);
-  max-height: 90dvh;
+  max-height: calc(100vh - 52px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 52px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--native-inset-top, 0px))) 20px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--native-inset-bottom, 0px)));
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   border: 1px solid var(--line-soft);
   border-bottom: 0;
-  border-radius: 22px 22px 0 0;
+  border-radius: 24px 24px 0 0;
   background: var(--dialog-bg);
   box-shadow: var(--shadow-dialog);
 }
 
-.sheet-dialog[open] {
+.sheet-dialog.is-open {
   display: flex;
   visibility: visible;
   pointer-events: auto;
   animation: sheet-enter 280ms var(--ease-spring) both;
 }
 
-.sheet-dialog[open].is-closing {
+.sheet-dialog.is-open.is-closing {
   animation: sheet-exit 200ms ease-in both;
   pointer-events: none;
 }
 
 .sheet-dialog.dragging {
   transition: none;
-}
-
-.sheet-dialog::backdrop {
-  background: var(--backdrop);
-}
-
-.sheet-dialog[open]::backdrop {
-  animation: backdrop-enter 200ms ease-out both;
-}
-
-.sheet-dialog[open].is-closing::backdrop {
-  animation: backdrop-exit 200ms ease-in both;
 }
 
 @keyframes sheet-enter {
@@ -385,11 +378,11 @@
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
   }
 
-  .sheet-dialog[open] {
+  .sheet-dialog.is-open {
     animation: modal-enter 200ms var(--ease-spring) both;
   }
 
-  .sheet-dialog[open].is-closing {
+  .sheet-dialog.is-open.is-closing {
     animation: modal-exit 160ms ease-in both;
   }
 

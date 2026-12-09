@@ -1,0 +1,14 @@
+name = "pixel-svitla-worker"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+SOURCE_URL = "https://hoe.com.ua/page/pogodinni-vidkljuchennja"
+
+[[kv_namespaces]]
+binding = "SCHEDULE_KV"
+id = "REPLACE_WITH_SCHEDULE_KV_NAMESPACE_ID"

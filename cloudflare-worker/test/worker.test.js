@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseScheduleHtml, schedulesEqual } from "../src/index.js";
+
+const sourceHtml = `
+  <h2>Погодинні відключення</h2>
+  <p>За розпорядженням 09.12.2026 р. графіки погодинних відключень.</p>
+  <p>Підчерга 1.1 – 05:00-08:00; 11:00-15:00; 18:00-21:00.</p>
+  <p>Підчерга 1.2 – 05:00-08:00; 11:00-14:00; 17:00-20:00.</p>
+  <p>Підчерга 2.1 – 03:00-05:00; 10:00-14:00; 18:00-22:00.</p>
+  <p>Підчерга 2.2 – 06:00-08:00; 11:00-15:00; 18:00-21:00.</p>
+  <p>Підчерга 3.1 – 00:00-02:00; 08:00-11:00; 15:00-18:00; 22:00-24:00.</p>
+  <p>Підчерга 3.2 – 00:00-03:00; 08:00-11:00; 14:00-17:00.</p>
+  <p>Підчерга 4.1 – 00:00-03:00; 08:00-11:00; 14:00-18:00; 21:00-24:00.</p>
+  <p>Підчерга 4.2 – 08:00-11:00; 15:00-18:00; 21:00-24:00.</p>
+  <p>Підчерга 5.1 – 03:00-06:00; 11:00-14:00; 17:00-20:00.</p>
+  <p>Підчерга 5.2 – 02:00-05:00; 11:00-15:00; 19:00-22:00.</p>
+  <p>Підчерга 6.1 – 08:00-11:00; 15:00-19:00.</p>
+  <p>Підчерга 6.2 – 14:00-17:00; 20:00-24:00.</p>
+  <h2>Архів графіків</h2>
+  <p>Підчерга 1.1 – 00:00-24:00.</p>
+`;
+
+test("parses all twelve queues and ignores archived schedule text", () => {
+  const parsed = parseScheduleHtml(sourceHtml);
+  assert.equal(parsed.date, "2026-12-09");
+  assert.equal(Object.keys(parsed.queues).length, 12);
+  assert.deepEqual(parsed.queues["1.1"], [
+    { start: 300, end: 480 },
+    { start: 660, end: 900 },
+    { start: 1080, end: 1260 }
+  ]);
+  assert.deepEqual(parsed.queues["6.2"], [
+    { start: 840, end: 1020 },
+    { start: 1200, end: 1440 }
+  ]);
+});
+
+test("rejects incomplete or overlapping source schedules", () => {
+  assert.throws(() => parseScheduleHtml("<p>09.12.2026 р. Графік ще не опубліковано</p>"), /incomplete/i);
+  const overlapping = sourceHtml.replace(
+    "Підчерга 1.1 – 05:00-08:00; 11:00-15:00; 18:00-21:00.",
+    "Підчерга 1.1 – 05:00-12:00; 11:00-15:00."
+  );
+  assert.throws(() => parseScheduleHtml(overlapping), /overlapping/i);
+});
+
+test("schedule comparison ignores timestamps only", () => {
+  assert.equal(schedulesEqual(
+    { updatedAt: "a", checkedAt: "b", queues: { "1.1": { updatedAt: "c", outage: "10:00" } } },
+    { updatedAt: "x", checkedAt: "y", queues: { "1.1": { updatedAt: "z", outage: "10:00" } } }
+  ), true);
+  assert.equal(schedulesEqual(
+    { queues: { "1.1": { outage: "10:00" } } },
+    { queues: { "1.1": { outage: "11:00" } } }
+  ), false);
+});

@@ -286,7 +286,7 @@
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
 
-    <div class="sheet-dialog queue-dialog" id="queueDialog" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Оберіть чергу">
+    <dialog class="sheet-dialog queue-dialog" id="queueDialog" aria-label="Оберіть чергу" tabindex="-1">
       <div class="sheet-panel">
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="sheet-heading">
@@ -298,9 +298,9 @@
         </div>
         <div class="queue-grid" id="queueGrid"></div>
       </div>
-    </div>
+    </dialog>
 
-    <div class="sheet-dialog settings-dialog" id="settingsDialog" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Налаштування та діагностика">
+    <dialog class="sheet-dialog settings-dialog" id="settingsDialog" aria-label="Налаштування та діагностика" tabindex="-1">
       <div class="sheet-panel">
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="sheet-heading">
@@ -402,7 +402,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/header.js"></script>
     <script src="js/hero-card.js"></script>

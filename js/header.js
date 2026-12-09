@@ -68,23 +68,17 @@
     let dragStartY = null;
     let dragOffset = 0;
 
-    function isOpen() {
-      return dialog.classList.contains("is-open");
-    }
-
     function open() {
-      if (isOpen()) return;
+      if (dialog.open) return;
       dialog.classList.remove("is-closing");
       dialog.style.removeProperty("transform");
       dialog.style.removeProperty("--sheet-offset");
-      dialog.classList.add("is-open");
-      dialog.setAttribute("aria-hidden", "false");
-      document.documentElement.classList.add("sheet-open");
-      document.body.classList.add("sheet-open");
+      dialog.showModal();
+      dialog.focus({ preventScroll: true });
     }
 
     function close(offset = 0) {
-      if (!isOpen() || dialog.classList.contains("is-closing")) return;
+      if (!dialog.open || dialog.classList.contains("is-closing")) return;
       dialog.style.setProperty("--sheet-offset", `${Math.max(0, offset)}px`);
       dialog.classList.add("is-closing");
     }
@@ -95,24 +89,21 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) close();
     });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && isOpen()) close();
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
     });
     dialog.addEventListener("animationend", (event) => {
       if (event.target !== dialog || !dialog.classList.contains("is-closing")) return;
-      dialog.classList.remove("is-open", "is-closing");
-      dialog.setAttribute("aria-hidden", "true");
+      dialog.close();
+      dialog.classList.remove("is-closing");
       dialog.style.removeProperty("transform");
       dialog.style.removeProperty("--sheet-offset");
-      if (!document.querySelector(".sheet-dialog.is-open")) {
-        document.documentElement.classList.remove("sheet-open");
-        document.body.classList.remove("sheet-open");
-      }
     });
 
     if (handle) {
       handle.addEventListener("pointerdown", (event) => {
-        if (!isOpen() || dialog.classList.contains("is-closing")) return;
+        if (!dialog.open || dialog.classList.contains("is-closing")) return;
         dragStartY = event.clientY;
         dragOffset = 0;
         dialog.classList.add("dragging");

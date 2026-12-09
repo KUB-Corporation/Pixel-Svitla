@@ -1,10 +1,10 @@
 .settings-dialog > .sheet-panel {
-  padding-top: 12px;
+  padding-top: calc(12px + max(env(safe-area-inset-top, 0px), var(--native-inset-top, 0px)));
 }
 
 @media (min-width: 768px) {
   .settings-dialog > .sheet-panel {
-    padding-top: 22px;
+    padding-top: calc(22px + max(env(safe-area-inset-top, 0px), var(--native-inset-top, 0px)));
   }
 }
 

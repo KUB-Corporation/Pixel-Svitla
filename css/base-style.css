@@ -114,12 +114,12 @@ body::before {
 
 @media (display-mode: standalone) {
   body {
-    min-height: 100vh;
     min-height: 100dvh;
-    overflow-x: clip;
+    overflow-x: hidden;
   }
 
-  .container {
+  .container,
+  .sheet-dialog {
     padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 

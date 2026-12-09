@@ -1,0 +1,708 @@
+package com.kub.pixel_svitla
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PullToRefreshBox
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.rememberPullToRefreshState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kub.pixel_svitla.data.ScheduleDay
+import com.kub.pixel_svitla.data.ScheduleUiState
+import com.kub.pixel_svitla.data.SegmentState
+import com.kub.pixel_svitla.data.TimelineSegment
+import com.kub.pixel_svitla.data.formatHours
+import com.kub.pixel_svitla.data.formatUpdatedAt
+import com.kub.pixel_svitla.data.toClockText
+import com.kub.pixel_svitla.data.toMinutes
+import com.kub.pixel_svitla.ui.ScheduleViewModel
+import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+private val Base = Color(0xFF080818)
+private val Card = Color(0xB8101028)
+private val CardHover = Color(0xD918183A)
+private val Border = Color(0x337462F5)
+private val Purple = Color(0xFF6852F0)
+private val PurpleLight = Color(0xFFA799FF)
+private val TextMain = Color(0xFFF4F4F8)
+private val TextMuted = Color(0xFF9496B8)
+private val PowerOn = Color(0xFF58B478)
+private val PowerOff = Color(0xFFD95F52)
+private val PowerPossible = Purple
+private val GolosFontFamily = FontFamily(
+    Font(R.font.golos_400, FontWeight.Normal),
+    Font(R.font.golos_500, FontWeight.Medium),
+    Font(R.font.golos_700, FontWeight.Bold)
+)
+private val DotoFontFamily = FontFamily(
+    Font(R.font.doto_600, FontWeight.SemiBold),
+    Font(R.font.doto_700, FontWeight.Bold)
+)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(
+                primary = Purple,
+                onPrimary = TextMain,
+                background = Base,
+                surface = Card,
+                onSurface = TextMain,
+                secondary = PurpleLight
+            )) {
+                CompositionLocalProvider(
+                    androidx.compose.material3.LocalTextStyle provides
+                        MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = GolosFontFamily,
+                            color = TextMain
+                        )
+                ) {
+                    PixelSvitlaApp()
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
+    val ui by viewModel.state.collectAsStateWithLifecycle()
+    var now by remember { mutableStateOf(Instant.now()) }
+    val pullState = rememberPullToRefreshState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = Instant.now()
+                delay(1_000)
+            }
+        }
+    }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(5 * 60 * 1_000L)
+                viewModel.refresh()
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF10102A), Base, Base)
+                )
+            )
+    ) {
+        PullToRefreshBox(
+            isRefreshing = ui.isRefreshing,
+            onRefresh = viewModel::refresh,
+            state = pullState,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 10.dp,
+                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 20.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item { TopBar(ui, viewModel::selectQueue, viewModel::refresh) }
+                item { HeroCard(ui, now) }
+                item { DayTabs(ui.selectedDay, viewModel::selectDay) }
+                item { StatsCard(ui, now) }
+                item { TimelineCard(ui, now) }
+                item { IntervalListCard(ui, now) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopBar(
+    ui: ScheduleUiState,
+    onQueueSelected: (String) -> Unit,
+    onRefresh: () -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(R.drawable.pixel_icon_foreground),
+            contentDescription = "Pixel",
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp)),
+            contentScale = ContentScale.Crop
+        )
+        Spacer(Modifier.width(10.dp))
+        Text("Pixel", color = TextMain, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.weight(1f))
+        Box {
+            Surface(
+                onClick = { expanded = true },
+                shape = RoundedCornerShape(14.dp),
+                color = Card,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Border)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Черга", color = TextMuted, fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(ui.selectedQueue, color = TextMain, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(7.dp))
+                    Text("⌄", color = PurpleLight, fontSize = 16.sp)
+                }
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                (1..6).forEach { group ->
+                    (1..2).forEach { sub ->
+                        val queue = "$group.$sub"
+                        DropdownMenuItem(
+                            text = { Text("Підчерга $queue") },
+                            onClick = {
+                                onQueueSelected(queue)
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+        IconButton(onClick = onRefresh, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Default.Refresh, contentDescription = "Оновити", tint = TextMain)
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(ui: ScheduleUiState, now: Instant) {
+    val schedule = ui.schedule?.record(ScheduleDay.TODAY)
+    val queue = schedule?.queues?.get(ui.selectedQueue)
+    val todayMinute = LocalDate.now(ZoneId.of("Europe/Kyiv")).let {
+        java.time.LocalTime.now(ZoneId.of("Europe/Kyiv")).toSecondOfDay() / 60
+    }
+    val segment = queue?.timeline?.firstOrNull { part ->
+        val start = part.from.toMinutes()
+        val end = part.to.toMinutes()
+        start != null && end != null && todayMinute >= start && todayMinute < end
+    }
+    val light = when {
+        segment != null -> segment.state == SegmentState.ON
+        else -> queue?.lightOn
+    }
+    val tint = when (light) {
+        true -> PowerOn
+        false -> PowerOff
+        null -> TextMuted
+    }
+    val nextChange = segment?.to?.toMinutes()
+        ?: queue?.timeline?.firstOrNull { (it.from.toMinutes() ?: -1) > todayMinute }
+            ?.from?.toMinutes()
+    val timer = if (nextChange != null) {
+        val date = LocalDate.now(ZoneId.of("Europe/Kyiv"))
+        val target = date.atStartOfDay(ZoneId.of("Europe/Kyiv")).toInstant()
+            .plusSeconds(nextChange * 60L)
+        countdownUntil(target, now)
+    } else "--:--:--"
+    val title = when (light) {
+        true -> "Є світло"
+        false -> "Немає світла"
+        null -> "Очікування оновлення графіка"
+    }
+    val currentSegmentEnd = segment?.to
+    val currentSegmentStart = segment?.from
+    val progress = if (currentSegmentStart != null && currentSegmentEnd != null) {
+        val start = currentSegmentStart.toMinutes() ?: 0
+        val end = currentSegmentEnd.toMinutes() ?: 1440
+        ((todayMinute - start).toFloat() / (end - start).coerceAtLeast(1)).coerceIn(0f, 1f)
+    } else 0f
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(
+                Brush.verticalGradient(listOf(tint.copy(alpha = 0.13f), Card, Card))
+            )
+            .drawBehind {
+                val spacing = 8.dp.toPx()
+                val radius = 0.65.dp.toPx()
+                var y = 0f
+                while (y < size.height) {
+                    var x = 0f
+                    while (x < size.width) {
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.045f),
+                            radius = radius,
+                            center = Offset(x, y)
+                        )
+                        x += spacing
+                    }
+                    y += spacing
+                }
+            }
+            .border(1.dp, tint.copy(alpha = 0.38f), RoundedCornerShape(22.dp))
+            .padding(19.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = 0.14f))
+                    .border(1.dp, tint.copy(alpha = 0.35f), CircleShape)
+                    .padding(horizontal = 11.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(tint))
+                Spacer(Modifier.width(7.dp))
+                Text(title, color = tint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                formatUpdatedAt(queue?.updatedAt ?: schedule?.updatedAt),
+                color = TextMuted,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            if (light == true) "Наступне відключення" else "Наступне увімкнення",
+            color = TextMain,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Text(
+            if (nextChange != null) {
+                "о ${nextChange.toClockText()}"
+            } else "—",
+            color = tint,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            timer,
+            color = TextMain,
+            fontFamily = DotoFontFamily,
+            fontSize = 46.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            style = TextStyle(
+                shadow = androidx.compose.ui.graphics.Shadow(
+                    color = tint.copy(alpha = 0.45f),
+                    blurRadius = 16f
+                )
+            )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(CircleShape)
+                .background(TextMuted.copy(alpha = 0.16f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(progress)
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(tint)
+            )
+        }
+        Spacer(Modifier.height(7.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(currentSegmentStart ?: "—", color = TextMuted, fontSize = 11.sp)
+            Text(currentSegmentEnd ?: "—", color = TextMuted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun DayTabs(day: ScheduleDay, onDaySelected: (ScheduleDay) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Card)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        ScheduleDay.entries.forEach { option ->
+            val active = option == day
+            Surface(
+                onClick = { onDaySelected(option) },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp),
+                color = if (active) CardHover else Color.Transparent,
+                border = if (active) androidx.compose.foundation.BorderStroke(1.dp, Border) else null
+            ) {
+                Box(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        option.label,
+                        color = if (active) TextMain else TextMuted,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsCard(ui: ScheduleUiState, now: Instant) {
+    val record = ui.schedule?.record(ui.selectedDay)
+    val queue = record?.queues?.get(ui.selectedQueue)
+    val timeline = queue?.timeline.orEmpty()
+    val onMinutes = timeline.filter { it.state == SegmentState.ON }.sumOf { durationMinutes(it) }
+    val offMinutes = timeline.filter {
+        it.state == SegmentState.OFF || it.state == SegmentState.POSSIBLE
+    }.sumOf { durationMinutes(it) }
+    val dateText = record?.date?.let { runCatching { LocalDate.parse(it).format(DateTimeFormatter.ofPattern("d MMMM", java.util.Locale("uk"))) }.getOrNull() }
+        ?: ui.selectedDay.label.lowercase()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Card)
+            .border(1.dp, Border, RoundedCornerShape(18.dp))
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column {
+                Text("ГРАФІК НА ${ui.selectedDay.label.uppercase()}", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(dateText, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(formatUpdatedAt(queue?.updatedAt ?: record?.updatedAt), color = TextMuted, fontSize = 10.sp)
+        }
+        Spacer(Modifier.height(13.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatPill("Зі світлом", if (queue == null) "—" else formatHours(onMinutes), PowerOn, Modifier.weight(1f))
+            StatPill("Без світла", if (queue == null) "—" else formatHours(offMinutes), PowerOff, Modifier.weight(1f))
+        }
+        if (ui.lastError != null) {
+            Spacer(Modifier.height(9.dp))
+            Text("Офлайн · показані збережені дані", color = TextMuted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun StatPill(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(color.copy(alpha = 0.09f))
+            .border(1.dp, color.copy(alpha = 0.23f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Text(label, color = TextMuted, fontSize = 11.sp)
+        Text(value, color = color, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun TimelineCard(ui: ScheduleUiState, now: Instant) {
+    val record = ui.schedule?.record(ui.selectedDay)
+    val queue = record?.queues?.get(ui.selectedQueue)
+    val segments = queue?.timeline.orEmpty()
+    val nowMinute = LocalDate.now(ZoneId.of("Europe/Kyiv")).let {
+        java.time.LocalTime.now(ZoneId.of("Europe/Kyiv")).toSecondOfDay() / 60
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Card)
+            .border(1.dp, Border, RoundedCornerShape(18.dp))
+            .padding(17.dp)
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column {
+                Text("24-ГОДИННА ШКАЛА", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Графік на ${ui.selectedDay.label.lowercase()}", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.weight(1f))
+            Text("00 — 24", color = TextMuted, fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(22.dp))
+        if (segments.isEmpty()) {
+            EmptySchedule(ui)
+        } else {
+            TimelineBar(segments, nowMinute, ui.selectedDay == ScheduleDay.TODAY)
+            Spacer(Modifier.height(7.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("00", "06", "12", "18", "24").forEach {
+                    Text(it, color = TextMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                }
+            }
+            Spacer(Modifier.height(15.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                LegendDot("Світло є", PowerOn)
+                LegendDot("Світла немає", PowerOff)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimelineBar(segments: List<TimelineSegment>, nowMinute: Int, showNow: Boolean) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(30.dp)
+            .clip(CircleShape)
+            .background(Color(0xFF17172C))
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val total = 1440f
+            segments.forEach { segment ->
+                val start = (segment.from.toMinutes() ?: return@forEach).coerceIn(0, 1440)
+                val end = (segment.to.toMinutes() ?: return@forEach).coerceIn(start, 1440)
+                val color = segment.state.color()
+                val left = size.width * start / total
+                val width = size.width * (end - start) / total
+                drawRect(color, topLeft = Offset(left, 0f), size = androidx.compose.ui.geometry.Size(width, size.height))
+            }
+            if (showNow && nowMinute in 0..1440) {
+                val x = size.width * nowMinute / total
+                drawLine(
+                    color = TextMain,
+                    start = Offset(x, -5f),
+                    end = Offset(x, size.height + 5f),
+                    strokeWidth = 3.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawCircle(TextMain, radius = 4.dp.toPx(), center = Offset(x, 0f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntervalListCard(ui: ScheduleUiState, now: Instant) {
+    val record = ui.schedule?.record(ui.selectedDay)
+    val queue = record?.queues?.get(ui.selectedQueue)
+    val intervals = queue?.timeline.orEmpty()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Card)
+            .border(1.dp, Border, RoundedCornerShape(18.dp))
+            .padding(17.dp)
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column {
+                Text("ДЕТАЛІЗАЦІЯ ДОБИ", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Інтервали", color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                "${intervals.size} ${intervalWord(intervals.size)}",
+                color = TextMuted,
+                fontSize = 11.sp
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        if (intervals.isEmpty()) {
+            Text(
+                emptyScheduleMessage(ui.selectedDay),
+                color = TextMuted,
+                fontSize = 13.sp
+            )
+        } else {
+            intervals.forEachIndexed { index, segment ->
+                if (index > 0) Spacer(Modifier.height(8.dp))
+                IntervalRow(segment, ui.selectedDay)
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntervalRow(segment: TimelineSegment, day: ScheduleDay) {
+    val color = segment.state.color()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.025f))
+            .border(1.dp, Border, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "${segment.from} – ${segment.to}",
+            color = TextMain,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp
+        )
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.size(7.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(7.dp))
+        Text(
+            when (segment.state) {
+                SegmentState.ON -> "Світло є"
+                SegmentState.OFF -> "Світла немає"
+                SegmentState.POSSIBLE -> "Можливе"
+                SegmentState.UNKNOWN -> "Немає даних"
+            },
+            color = color,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun EmptySchedule(ui: ScheduleUiState) {
+    val message = emptyScheduleMessage(ui.selectedDay)
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("◷", color = PurpleLight, fontSize = 26.sp)
+        Spacer(Modifier.height(7.dp))
+        Text(message, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        if (ui.selectedDay == ScheduleDay.TOMORROW) {
+            Text("Обленерго зазвичай оновлює дані після 14:00.", color = TextMuted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun LegendDot(label: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = TextMuted, fontSize = 11.sp)
+    }
+}
+
+private fun ScheduleDocument.record(day: ScheduleDay) =
+    days[day] ?: if (day == ScheduleDay.TODAY) {
+        ScheduleRecord(date, "live", updatedAt, queues)
+    } else null
+
+private fun SegmentState.color(): Color = when (this) {
+    SegmentState.ON -> PowerOn
+    SegmentState.OFF -> PowerOff
+    SegmentState.POSSIBLE -> PowerPossible
+    SegmentState.UNKNOWN -> TextMuted
+}
+
+private fun durationMinutes(segment: TimelineSegment): Int {
+    val start = segment.from.toMinutes() ?: return 0
+    val end = segment.to.toMinutes() ?: return 0
+    return (end - start).coerceAtLeast(0)
+}
+
+private fun intervalWord(count: Int): String = when {
+    count % 10 == 1 && count % 100 != 11 -> "інтервал"
+    count % 10 in 2..4 && count % 100 !in 12..14 -> "інтервали"
+    else -> "інтервалів"
+}
+
+private fun emptyScheduleMessage(day: ScheduleDay): String = when (day) {
+    ScheduleDay.YESTERDAY -> "Графік за вчора не збережено"
+    ScheduleDay.TODAY -> "Графік на сьогодні ще не опубліковано"
+    ScheduleDay.TOMORROW -> "Графік на завтра ще не опубліковано"
+}
+
+private fun countdownUntil(target: Instant, now: Instant): String {
+    val seconds = (target.epochSecond - now.epochSecond).coerceAtLeast(0)
+    val hours = seconds / 3600
+    val minutes = (seconds % 3600) / 60
+    val remainder = seconds % 60
+    return "%02d:%02d:%02d".format(hours, minutes, remainder)
+}

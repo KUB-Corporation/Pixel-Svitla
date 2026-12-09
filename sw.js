@@ -1,4 +1,4 @@
-const CACHE_NAME = "pixel-svitla-v6";
+const CACHE_NAME = "pixel-svitla-v7";
 const APP_SHELL = [
   "./",
   "./index.html",

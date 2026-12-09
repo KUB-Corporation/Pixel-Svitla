@@ -22,6 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +46,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -59,17 +62,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
@@ -79,7 +85,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,6 +103,7 @@ import com.kub.pixel_svitla.data.toClockText
 import com.kub.pixel_svitla.data.toMinutes
 import com.kub.pixel_svitla.ui.ScheduleViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import java.time.Instant
@@ -108,11 +114,12 @@ import com.kub.pixel_svitla.notifications.PixelNotifications
 import com.kub.pixel_svitla.notifications.ScheduleMonitorWorker
 
 private val Base = Color(0xFF0B0D17)
-private val Card = Color(0xF213182B)
-private val CardHover = Color(0xFF1B2742)
-private val Border = Color(0xFF2A3B6E)
-private val BlueAccent = Color(0xFF3B82F6)
-private val BlueAccentLight = Color(0xFF93C5FD)
+private val Card = Color(0xFF111629)
+private val CardHover = Color(0xFF1A2138)
+private val CardAlt = Color(0xFF171D31)
+private val Border = Color(0x337462F5)
+private val BlueAccent = Color(0xFF6852F0)
+private val BlueAccentLight = Color(0xFFA799FF)
 private val TextMain = Color(0xFFF4F4F8)
 private val TextMuted = Color(0xFF9496B8)
 private val PowerOn = Color(0xFF58B478)
@@ -137,10 +144,15 @@ class MainActivity : ComponentActivity() {
         PixelNotifications.initialize(this)
         ScheduleMonitorWorker.ensureScheduled(this)
         ScheduleMonitorWorker.enqueueNow(this)
+        window.setBackgroundDrawableResource(R.color.pixel_background)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.rgb(11, 13, 23)),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.rgb(11, 13, 23))
         )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode =
@@ -255,7 +267,7 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF13182B), Base, Base)
+                    listOf(Color(0xFF17152B), Base, Base)
                 )
             )
     ) {
@@ -273,7 +285,7 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
                     start = 16.dp,
                     end = 16.dp,
                     top = 10.dp,
-                    bottom = 20.dp
+                    bottom = 24.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
@@ -339,17 +351,27 @@ private fun TopBar(
             contentScale = ContentScale.Crop
         )
         Spacer(Modifier.width(10.dp))
-        Text(
-            "Pixel",
-            color = TextMain,
-            fontFamily = Jersey10FontFamily,
-            fontSize = 24.sp,
-            letterSpacing = 1.6.sp
-        )
+        Column {
+            Text(
+                "Pixel",
+                color = TextMain,
+                fontFamily = Jersey10FontFamily,
+                fontSize = 24.sp,
+                letterSpacing = 1.6.sp
+            )
+            Text(
+                "ГРАФІК ВІДКЛЮЧЕНЬ",
+                color = TextMuted,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.6.sp
+            )
+        }
         Spacer(Modifier.weight(1f))
         val selectorShape = RoundedCornerShape(14.dp)
         Row(
             modifier = Modifier
+                .shadow(8.dp, selectorShape, clip = false)
                 .clip(selectorShape)
                 .background(Card)
                 .border(1.dp, Border, selectorShape)
@@ -387,21 +409,29 @@ private fun TopBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QueueSelectionDialog(
     selectedQueue: String,
     onDismiss: () -> Unit,
     onSelect: (String) -> Unit
 ) {
-    val panelShape = RoundedCornerShape(22.dp)
-    Dialog(onDismissRequest = onDismiss) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        containerColor = Card,
+        contentColor = TextMain,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 480.dp)
-                .clip(panelShape)
-                .background(Card)
-                .border(1.dp, Border, panelShape)
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -417,7 +447,7 @@ private fun QueueSelectionDialog(
             }
             val queues = (1..6).flatMap { group -> (1..2).map { sub -> "$group.$sub" } }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                queues.chunked(3).forEach { rowQueues ->
+                queues.chunked(4).forEach { rowQueues ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         rowQueues.forEach { queue ->
                             val selected = queue == selectedQueue
@@ -426,9 +456,18 @@ private fun QueueSelectionDialog(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(optionShape)
-                                    .background(if (selected) Color(0xFF1E3A70) else Color(0xFF13182B))
-                                    .border(1.dp, if (selected) BlueAccent else Border, optionShape)
-                                    .clickable(role = Role.Button) { onSelect(queue) }
+                                    .background(if (selected) BlueAccent.copy(alpha = 0.16f) else CardAlt)
+                                    .border(
+                                        1.dp,
+                                        if (selected) BlueAccent.copy(alpha = 0.6f) else Border,
+                                        optionShape
+                                    )
+                                    .clickable(role = Role.Button) {
+                                        scope.launch {
+                                            sheetState.hide()
+                                            onSelect(queue)
+                                        }
+                                    }
                                     .padding(vertical = 14.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -448,6 +487,7 @@ private fun QueueSelectionDialog(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NotificationSettingsDialog(
     preferences: NotificationPreferences,
@@ -455,47 +495,71 @@ private fun NotificationSettingsDialog(
     onChange: (Boolean, Boolean, Boolean) -> Unit,
     onTest: () -> Unit
 ) {
-    val panelShape = RoundedCornerShape(22.dp)
-    Dialog(onDismissRequest = onDismiss) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val maxSheetHeight = (LocalConfiguration.current.screenHeightDp - 64).coerceAtLeast(320).dp
+    fun dismissSheet() {
+        scope.launch {
+            sheetState.hide()
+            onDismiss()
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        containerColor = Card,
+        contentColor = TextMain,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 520.dp)
-                .clip(panelShape)
-                .background(Card)
-                .border(1.dp, Border, panelShape)
+                .heightIn(max = maxSheetHeight)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "НАЛАШТУВАННЯ",
+                    color = BlueAccentLight,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.4.sp
+                )
                 Text("Сповіщення та система", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 Text(
                     "Налаштуйте події графіка й нагадування",
-                    color = BlueAccentLight,
-                    fontSize = 12.sp
+                    color = TextMuted,
+                    fontSize = 11.sp
                 )
             }
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 440.dp)
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 NotificationSettingRow(
                     "Зміни графіка та розклад на завтра",
+                    "Публікація розкладу на наступний день і правки",
                     preferences.scheduleChanges
                 ) {
                     onChange(it, preferences.powerEvents, preferences.outageReminder)
                 }
                 NotificationSettingRow(
                     "Вимкнення та ввімкнення світла",
+                    "Сповіщення в момент початку або завершення відключення",
                     preferences.powerEvents
                 ) {
                     onChange(preferences.scheduleChanges, it, preferences.outageReminder)
                 }
                 NotificationSettingRow(
                     "Попередження за 15 хв до вимкнення",
+                    "Нагадування перед найближчим плановим відключенням",
                     preferences.outageReminder
                 ) {
                     onChange(preferences.scheduleChanges, preferences.powerEvents, it)
@@ -511,7 +575,7 @@ private fun NotificationSettingsDialog(
                     label = "Закрити",
                     primary = false,
                     modifier = Modifier.weight(1f),
-                    onClick = onDismiss
+                    onClick = ::dismissSheet
                 )
                 PixelDialogButton(
                     label = "Тест сповіщення",
@@ -535,15 +599,15 @@ private fun PixelDialogButton(
     Box(
         modifier = modifier
             .clip(buttonShape)
-            .background(if (primary) BlueAccent else Color(0xFF13182B))
-            .border(1.dp, if (primary) BlueAccent else Border, buttonShape)
+            .background(if (primary) BlueAccent.copy(alpha = 0.15f) else CardAlt)
+            .border(1.dp, if (primary) BlueAccent.copy(alpha = 0.6f) else Border, buttonShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             label,
-            color = if (primary) Color.White else BlueAccentLight,
+            color = BlueAccentLight,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -555,6 +619,7 @@ private fun PixelDialogButton(
 @Composable
 private fun NotificationSettingRow(
     label: String,
+    description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
@@ -563,19 +628,21 @@ private fun NotificationSettingRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(rowShape)
-            .background(Color(0xFF13182B))
+            .background(CardAlt)
             .border(1.dp, Border, rowShape)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            label,
-            modifier = Modifier.weight(1f),
-            color = TextMain,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                label,
+                color = TextMain,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(description, color = TextMuted, fontSize = 11.sp)
+        }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
@@ -583,8 +650,8 @@ private fun NotificationSettingRow(
                 checkedThumbColor = Color.White,
                 checkedTrackColor = BlueAccent,
                 checkedBorderColor = BlueAccent,
-                uncheckedThumbColor = TextMuted,
-                uncheckedTrackColor = Color(0xFF202A40),
+                uncheckedThumbColor = TextMain,
+                uncheckedTrackColor = CardHover,
                 uncheckedBorderColor = Border
             )
         )
@@ -650,6 +717,7 @@ private fun HeroCard(ui: ScheduleUiState, now: Instant) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(12.dp, RoundedCornerShape(22.dp), clip = false)
             .clip(RoundedCornerShape(22.dp))
             .background(
                 Brush.verticalGradient(listOf(tint.copy(alpha = 0.13f), Card, Card))
@@ -760,6 +828,7 @@ private fun DayTabs(ui: ScheduleUiState, onDaySelected: (ScheduleDay) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(10.dp, RoundedCornerShape(14.dp), clip = false)
             .clip(RoundedCornerShape(14.dp))
             .background(Card)
             .padding(4.dp),
@@ -819,6 +888,7 @@ private fun StatsCard(ui: ScheduleUiState, onRefresh: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(12.dp, RoundedCornerShape(18.dp), clip = false)
             .clip(RoundedCornerShape(18.dp))
             .background(Card)
             .border(1.dp, Border, RoundedCornerShape(18.dp))
@@ -897,6 +967,7 @@ private fun TimelineCard(ui: ScheduleUiState, now: Instant) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(12.dp, RoundedCornerShape(18.dp), clip = false)
             .clip(RoundedCornerShape(18.dp))
             .background(Card)
             .border(1.dp, Border, RoundedCornerShape(18.dp))
@@ -949,7 +1020,7 @@ private fun TimelineBar(segments: List<TimelineSegment>, nowMinute: Int, showNow
             .fillMaxWidth()
             .height(30.dp)
             .clip(CircleShape)
-            .background(Color(0xFF17172C))
+            .background(CardAlt)
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val total = 1440f
@@ -984,6 +1055,7 @@ private fun IntervalListCard(ui: ScheduleUiState, now: Instant) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(12.dp, RoundedCornerShape(18.dp), clip = false)
             .clip(RoundedCornerShape(18.dp))
             .background(Card)
             .border(1.dp, Border, RoundedCornerShape(18.dp))

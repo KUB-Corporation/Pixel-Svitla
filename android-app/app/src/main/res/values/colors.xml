@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="pixel_background">#080818</color>
+    <color name="pixel_background">#0B0D17</color>
+    <color name="pixel_surface">#111629</color>
+    <color name="pixel_accent">#6852F0</color>
 </resources>

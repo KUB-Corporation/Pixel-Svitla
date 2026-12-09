@@ -26,11 +26,7 @@ class ScheduleMonitorWorker(
         val repository = ScheduleRepository(applicationContext)
         val queue = repository.selectedQueue.first()
         val manual = inputData.getBoolean("manual", false)
-        val urls = listOf(
-            WORKER_SCHEDULE_URL,
-            ScheduleRepository.SCHEDULE_URL
-        )
-        val result = repository.refresh(urls)
+        val result = repository.refresh()
         val newSchedule = result.getOrElse { return Result.retry() }
         val settings = repository.notificationPreferences.first()
 
@@ -94,9 +90,6 @@ class ScheduleMonitorWorker(
     companion object {
         private const val PERIODIC_WORK = "pixel_svitla_schedule_monitor"
         private const val REFRESH_WORK = "pixel_svitla_schedule_refresh"
-        private const val WORKER_SCHEDULE_URL =
-            "https://pixel-svitla-worker.pixel-svitla.workers.dev/schedule.json"
-
         fun ensureScheduled(context: Context) {
             val request = PeriodicWorkRequestBuilder<ScheduleMonitorWorker>(15, TimeUnit.MINUTES)
                 .setConstraints(

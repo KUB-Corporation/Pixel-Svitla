@@ -135,7 +135,7 @@ object PixelNotifications {
         val text = if (nextTime != null) "$status · зміна о $nextTime" else status
         val builder = NotificationCompat.Builder(context, STATUS_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(0xFF3B82F6.toInt())
+            .setColor(0xFF6852F0.toInt())
             .setContentTitle("Черга $queue")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -173,7 +173,7 @@ object PixelNotifications {
         ensureChannels(context)
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(0xFF3B82F6.toInt())
+            .setColor(0xFF6852F0.toInt())
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

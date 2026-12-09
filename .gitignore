@@ -9,8 +9,14 @@ dist/
 
 # Android and Gradle
 .gradle/
+.kotlin/
 **/build/
 local.properties
+android-app/app/src/main/assets/schedule.json
+*.apk
+*.log
+*.jks
+*.keystore
 
 # IDE
 .vscode/

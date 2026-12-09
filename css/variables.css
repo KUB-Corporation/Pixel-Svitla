@@ -1,0 +1,70 @@
+:root {
+  /* Шрифти */
+  --font-main: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-dot-matrix: 'Doto', monospace;
+  /* Основні фони */
+  --bg-primary: #0B0D17;
+  --bg-base: var(--bg-primary);
+  --bg-surface: rgba(16, 16, 40, 0.72);
+  --bg-surface-hover: rgba(24, 24, 58, 0.85);
+  /* Світіння та акценти під логотип */
+  --glow-top: rgba(104, 82, 240, 0.18);
+  --glow-secondary: rgba(88, 66, 227, 0.08);
+  --accent-primary: #6852f0;
+  --accent-light: #a799ff;
+  /* Хедер */
+  --header-bg-color: transparent;
+  --header-text-color: #f4f4f8;
+  /* Рамки та текст */
+  --border-subtle: rgba(116, 98, 245, 0.198);
+  --text-main: #f4f4f8;
+  --text-muted: #9496b8;
+  /* Параметри шуму */
+  --noise-opacity: 0.035;
+
+  /* сумісні токени реальних модулів Pixel-Svitla */
+  --text-soft: var(--text-main);
+  --muted: var(--text-muted);
+  --accent: var(--accent-primary);
+  --accent-soft: rgba(104, 82, 240, 0.13);
+  --accent-border: var(--border-subtle);
+  --line-soft: var(--border-subtle);
+  --line-strong: var(--accent-light);
+  --glass-highlight: inset 0 1px 0 0 rgba(167, 153, 255, 0.12);
+  --font-display: var(--font-main);
+  --bg-surface-2: var(--bg-surface-hover);
+  --power-on: #58b478;
+  --power-on-soft: rgba(88, 180, 120, 0.13);
+  --power-on-border: rgba(88, 180, 120, 0.34);
+  --power-on-glow: rgba(88, 180, 120, 0.17);
+  --power-off: #d95f52;
+  --power-off-soft: rgba(217, 95, 82, 0.14);
+  --power-off-border: rgba(217, 95, 82, 0.36);
+  --power-off-glow: rgba(217, 95, 82, 0.19);
+  --power-possible: var(--accent-primary);
+  --power-possible-soft: rgba(104, 82, 240, 0.14);
+  --power-possible-border: var(--accent-primary);
+  --power-possible-glow: rgba(104, 82, 240, 0.15);
+  --power-unknown: var(--text-muted);
+  --power-unknown-soft: rgba(148, 150, 184, 0.08);
+  --dialog-bg: var(--bg-base);
+  --backdrop: rgba(8, 8, 24, 0.72);
+  --handle: var(--text-muted);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.34);
+  --shadow-dialog: 0 -18px 48px rgba(0, 0, 0, 0.56);
+  --timeline-track-bg: var(--bg-surface);
+  --timeline-seam: var(--bg-base);
+  --now-marker-color: var(--accent-light);
+  --switch-track-bg: var(--text-muted);
+  --switch-track-on: var(--accent-primary);
+  --switch-knob: var(--text-main);
+  --toast-bg: var(--bg-surface-hover);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-normal: 240ms;
+}

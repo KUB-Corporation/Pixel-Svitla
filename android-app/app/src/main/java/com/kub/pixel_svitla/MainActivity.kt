@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -211,7 +212,7 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                delay(5 * 60 * 1_000L)
+                delay(120_000L)
                 viewModel.refresh()
             }
         }
@@ -269,6 +270,12 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
                 )
             }
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+                .background(PixelColors.Base)
+        )
         PullToRefreshBox(
             isRefreshing = ui.isRefreshing,
             onRefresh = viewModel::refresh,

@@ -1,6 +1,14 @@
+import org.gradle.api.tasks.Copy
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val bundleCurrentSchedule = tasks.register<Copy>("bundleCurrentSchedule") {
+    from(rootProject.file("../data/schedule.json"))
+    into(layout.projectDirectory.dir("src/main/assets"))
+    rename { "schedule.json" }
 }
 
 android {
@@ -15,22 +23,9 @@ android {
         versionName = "1.1.0"
     }
 
-    signingConfigs {
-        named("debug") {
-            storeFile = file("${rootDir}/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-    }
-
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("debug")
-        }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -42,6 +37,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(bundleCurrentSchedule)
 }
 
 dependencies {

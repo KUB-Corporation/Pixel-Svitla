@@ -3,7 +3,8 @@
   --font-main: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-dot-matrix: 'Doto', monospace;
   /* Основні фони */
-  --bg-base: #080818;
+  --bg-primary: #0B0D17;
+  --bg-base: var(--bg-primary);
   --bg-surface: rgba(16, 16, 40, 0.72);
   --bg-surface-hover: rgba(24, 24, 58, 0.85);
   /* Світіння та акценти під логотип */

@@ -18,6 +18,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,11 +27,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,17 +42,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -78,6 +78,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -105,17 +107,17 @@ import java.time.format.DateTimeFormatter
 import com.kub.pixel_svitla.notifications.PixelNotifications
 import com.kub.pixel_svitla.notifications.ScheduleMonitorWorker
 
-private val Base = Color(0xFF080818)
-private val Card = Color(0xB8101028)
-private val CardHover = Color(0xD918183A)
-private val Border = Color(0x337462F5)
-private val Purple = Color(0xFF6852F0)
-private val PurpleLight = Color(0xFFA799FF)
+private val Base = Color(0xFF0B0D17)
+private val Card = Color(0xF213182B)
+private val CardHover = Color(0xFF1B2742)
+private val Border = Color(0xFF2A3B6E)
+private val BlueAccent = Color(0xFF3B82F6)
+private val BlueAccentLight = Color(0xFF93C5FD)
 private val TextMain = Color(0xFFF4F4F8)
 private val TextMuted = Color(0xFF9496B8)
 private val PowerOn = Color(0xFF58B478)
 private val PowerOff = Color(0xFFD95F52)
-private val PowerPossible = Purple
+private val PowerPossible = BlueAccent
 private val GolosFontFamily = FontFamily(
     Font(R.font.golos_400, FontWeight.Normal),
     Font(R.font.golos_500, FontWeight.Medium),
@@ -147,12 +149,12 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
-                primary = Purple,
+                primary = BlueAccent,
                 onPrimary = TextMain,
                 background = Base,
                 surface = Card,
                 onSurface = TextMain,
-                secondary = PurpleLight
+                secondary = BlueAccentLight
             )) {
                 CompositionLocalProvider(
                     androidx.compose.material3.LocalTextStyle provides
@@ -211,10 +213,6 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
     }
 
     fun applyNotificationChange(action: () -> Unit) {
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-            openNotificationSettings()
-            return
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -226,9 +224,13 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
             }
             notificationPermissionAction = action
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            action()
+            return
         }
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            openNotificationSettings()
+            return
+        }
+        action()
     }
 
     LaunchedEffect(lifecycleOwner) {
@@ -253,7 +255,7 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF10102A), Base, Base)
+                    listOf(Color(0xFF13182B), Base, Base)
                 )
             )
     ) {
@@ -299,7 +301,15 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
                     else savePreferences()
                 },
                 onTest = {
-                    applyNotificationChange { viewModel.sendTestNotification() }
+                    applyNotificationChange {
+                        if (!viewModel.sendTestNotification()) {
+                            Toast.makeText(
+                                context,
+                                "Увімкніть сповіщення для Pixel-Svitla",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
                 }
             )
         }
@@ -313,7 +323,7 @@ private fun TopBar(
     onRefresh: () -> Unit,
     onSettings: () -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var queuePickerOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -337,44 +347,103 @@ private fun TopBar(
             letterSpacing = 1.6.sp
         )
         Spacer(Modifier.weight(1f))
-        Box {
-            Surface(
-                onClick = { expanded = true },
-                shape = RoundedCornerShape(14.dp),
-                color = Card,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Border)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Черга", color = TextMuted, fontSize = 13.sp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(ui.selectedQueue, color = TextMain, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(7.dp))
-                    Text("⌄", color = PurpleLight, fontSize = 16.sp)
-                }
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                (1..6).forEach { group ->
-                    (1..2).forEach { sub ->
-                        val queue = "$group.$sub"
-                        DropdownMenuItem(
-                            text = { Text("Підчерга $queue") },
-                            onClick = {
-                                onQueueSelected(queue)
-                                expanded = false
-                            }
-                        )
-                    }
-                }
-            }
+        val selectorShape = RoundedCornerShape(14.dp)
+        Row(
+            modifier = Modifier
+                .clip(selectorShape)
+                .background(Card)
+                .border(1.dp, Border, selectorShape)
+                .clickable(role = Role.Button) { queuePickerOpen = true }
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Черга", color = TextMuted, fontSize = 13.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                ui.selectedQueue,
+                color = BlueAccentLight,
+                fontFamily = DotoFontFamily,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.width(7.dp))
+            Text("⌄", color = BlueAccentLight, fontSize = 16.sp)
         }
         IconButton(onClick = onRefresh, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Default.Refresh, contentDescription = "Оновити", tint = TextMain)
         }
         IconButton(onClick = onSettings, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Default.Settings, contentDescription = "Налаштування сповіщень", tint = TextMain)
+        }
+        if (queuePickerOpen) {
+            QueueSelectionDialog(
+                selectedQueue = ui.selectedQueue,
+                onDismiss = { queuePickerOpen = false },
+                onSelect = { queue ->
+                    onQueueSelected(queue)
+                    queuePickerOpen = false
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun QueueSelectionDialog(
+    selectedQueue: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit
+) {
+    val panelShape = RoundedCornerShape(22.dp)
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 480.dp)
+                .clip(panelShape)
+                .background(Card)
+                .border(1.dp, Border, panelShape)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "ВАША ЧЕРГА",
+                    color = BlueAccentLight,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.4.sp
+                )
+                Text("Оберіть підчергу", color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+            val queues = (1..6).flatMap { group -> (1..2).map { sub -> "$group.$sub" } }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                queues.chunked(3).forEach { rowQueues ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rowQueues.forEach { queue ->
+                            val selected = queue == selectedQueue
+                            val optionShape = RoundedCornerShape(14.dp)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(optionShape)
+                                    .background(if (selected) Color(0xFF1E3A70) else Color(0xFF13182B))
+                                    .border(1.dp, if (selected) BlueAccent else Border, optionShape)
+                                    .clickable(role = Role.Button) { onSelect(queue) }
+                                    .padding(vertical = 14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    queue,
+                                    color = if (selected) BlueAccentLight else TextMain,
+                                    fontFamily = DotoFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -386,14 +455,30 @@ private fun NotificationSettingsDialog(
     onChange: (Boolean, Boolean, Boolean) -> Unit,
     onTest: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Сповіщення та система", fontWeight = FontWeight.Bold) },
-        text = {
+    val panelShape = RoundedCornerShape(22.dp)
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 520.dp)
+                .clip(panelShape)
+                .background(Card)
+                .border(1.dp, Border, panelShape)
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Сповіщення та система", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(
+                    "Налаштуйте події графіка й нагадування",
+                    color = BlueAccentLight,
+                    fontSize = 12.sp
+                )
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(230.dp)
+                    .heightIn(max = 440.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -421,21 +506,50 @@ private fun NotificationSettingsDialog(
                     fontSize = 11.sp
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onTest) {
-                Text("Тестове сповіщення", color = PurpleLight)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PixelDialogButton(
+                    label = "Закрити",
+                    primary = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = onDismiss
+                )
+                PixelDialogButton(
+                    label = "Тест сповіщення",
+                    primary = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = onTest
+                )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Закрити", color = TextMuted)
-            }
-        },
-        containerColor = Base,
-        titleContentColor = TextMain,
-        textContentColor = TextMain
-    )
+        }
+    }
+}
+
+@Composable
+private fun PixelDialogButton(
+    label: String,
+    primary: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val buttonShape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier
+            .clip(buttonShape)
+            .background(if (primary) BlueAccent else Color(0xFF13182B))
+            .border(1.dp, if (primary) BlueAccent else Border, buttonShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            color = if (primary) Color.White else BlueAccentLight,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable
@@ -444,13 +558,36 @@ private fun NotificationSettingRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val rowShape = RoundedCornerShape(14.dp)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(rowShape)
+            .background(Color(0xFF13182B))
+            .border(1.dp, Border, rowShape)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(label, modifier = Modifier.weight(1f), color = TextMain, fontSize = 13.sp)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            color = TextMain,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = BlueAccent,
+                checkedBorderColor = BlueAccent,
+                uncheckedThumbColor = TextMuted,
+                uncheckedTrackColor = Color(0xFF202A40),
+                uncheckedBorderColor = Border
+            )
+        )
     }
 }
 
@@ -657,7 +794,7 @@ private fun DayTabs(ui: ScheduleUiState, onDaySelected: (ScheduleDay) -> Unit) {
                                 Modifier
                                     .size(5.dp)
                                     .clip(CircleShape)
-                                    .background(if (active) PurpleLight else TextMuted)
+                                    .background(if (active) BlueAccentLight else TextMuted)
                             )
                         }
                     }
@@ -923,7 +1060,7 @@ private fun EmptySchedule(ui: ScheduleUiState) {
         Modifier.fillMaxWidth().padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("◷", color = PurpleLight, fontSize = 26.sp)
+        Text("◷", color = BlueAccentLight, fontSize = 26.sp)
         Spacer(Modifier.height(7.dp))
         Text(message, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         if (ui.selectedDay == ScheduleDay.TOMORROW) {

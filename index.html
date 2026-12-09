@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#080818" />
+    <meta name="theme-color" content="#0B0D17" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -286,29 +286,32 @@
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
 
-    <dialog class="sheet-dialog queue-dialog" id="queueDialog" aria-label="Оберіть чергу">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-heading">
-        <div>
-          <p class="eyebrow">ВАША ЧЕРГА</p>
-          <h2>Оберіть підчергу</h2>
+    <dialog class="sheet-dialog queue-dialog" id="queueDialog" aria-label="Оберіть чергу" tabindex="-1">
+      <div class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-heading">
+          <div>
+            <p class="eyebrow">ВАША ЧЕРГА</p>
+            <h2>Оберіть підчергу</h2>
+          </div>
+          <button class="dialog-close-btn" id="queueDialogClose" type="button" aria-label="Закрити">✕</button>
         </div>
-        <button class="dialog-close-btn" id="queueDialogClose" type="button" aria-label="Закрити">✕</button>
+        <div class="queue-grid" id="queueGrid"></div>
       </div>
-      <div class="queue-grid" id="queueGrid"></div>
     </dialog>
 
-    <dialog class="sheet-dialog settings-dialog" id="settingsDialog" aria-label="Налаштування та діагностика">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-heading">
-        <div>
-          <p class="eyebrow">НАЛАШТУВАННЯ</p>
-          <h2>Сповіщення та система</h2>
+    <dialog class="sheet-dialog settings-dialog" id="settingsDialog" aria-label="Налаштування та діагностика" tabindex="-1">
+      <div class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-heading">
+          <div>
+            <p class="eyebrow">НАЛАШТУВАННЯ</p>
+            <h2>Сповіщення та система</h2>
+          </div>
+          <button class="dialog-close-btn" id="settingsDialogClose" type="button" aria-label="Закрити">✕</button>
         </div>
-        <button class="dialog-close-btn" id="settingsDialogClose" type="button" aria-label="Закрити">✕</button>
-      </div>
 
-      <div class="settings-card" aria-label="Налаштування сповіщень">
+        <div class="settings-card" aria-label="Налаштування сповіщень">
         <div class="settings-row">
           <div class="settings-copy">
             <span class="settings-icon" aria-hidden="true">
@@ -364,38 +367,39 @@
             <span class="switch-track"></span>
           </label>
         </div>
-      </div>
-      <p class="notification-note">
-        У браузері сповіщення працюють, поки сторінка відкрита. Фоновий push потребує окремого push-сервера.
-      </p>
+        </div>
+        <p class="notification-note">
+          У браузері сповіщення працюють, поки сторінка відкрита. Фоновий push потребує окремого push-сервера.
+        </p>
 
-      <div class="settings-actions">
-        <button class="settings-action-btn primary" id="forceSyncBtn" type="button">
-          Оновити графік зараз
-        </button>
-        <button class="settings-action-btn" id="testNotifyBtn" type="button">
-          Надіслати тестове сповіщення
-        </button>
-      </div>
+        <div class="settings-actions">
+          <button class="settings-action-btn primary" id="forceSyncBtn" type="button">
+            Оновити графік зараз
+          </button>
+          <button class="settings-action-btn" id="testNotifyBtn" type="button">
+            Надіслати тестове сповіщення
+          </button>
+        </div>
 
-      <div class="diagnostics-box">
-        <div class="diag-row">
-          <span>Джерело даних</span>
-          <strong>Хмельницькобленерго · Pixel-Svitla</strong>
-        </div>
-        <div class="diag-row">
-          <span>Остання синхронізація</span>
-          <strong id="diagLastSync">—</strong>
-        </div>
-        <div class="diag-row">
-          <span>Версія додатка</span>
-          <strong id="diagVersion">1.1.0</strong>
-        </div>
-        <div class="diag-row">
-          <span>Релізи APK</span>
-          <a href="data/schedule.json" target="_blank" rel="noopener noreferrer">
-            Дані графіка JSON ↗
-          </a>
+        <div class="diagnostics-box">
+          <div class="diag-row">
+            <span>Джерело даних</span>
+            <strong>Хмельницькобленерго · Pixel-Svitla</strong>
+          </div>
+          <div class="diag-row">
+            <span>Остання синхронізація</span>
+            <strong id="diagLastSync">—</strong>
+          </div>
+          <div class="diag-row">
+            <span>Версія додатка</span>
+            <strong id="diagVersion">1.1.0</strong>
+          </div>
+          <div class="diag-row">
+            <span>Релізи APK</span>
+            <a href="data/schedule.json" target="_blank" rel="noopener noreferrer">
+              Дані графіка JSON ↗
+            </a>
+          </div>
         </div>
       </div>
     </dialog>

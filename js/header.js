@@ -74,6 +74,7 @@
       dialog.style.removeProperty("transform");
       dialog.style.removeProperty("--sheet-offset");
       dialog.showModal();
+      dialog.focus({ preventScroll: true });
     }
 
     function close(offset = 0) {

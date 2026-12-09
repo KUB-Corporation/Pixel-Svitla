@@ -2075,9 +2075,25 @@
   if (elements.syncRefreshButton) {
     elements.syncRefreshButton.addEventListener("click", () => refreshSchedule(true));
   }
-  window.addEventListener("resize", layoutHourLabels);
+  let lastViewportWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastViewportWidth) return;
+    lastViewportWidth = window.innerWidth;
+    layoutHourLabels();
+  });
   if (typeof ResizeObserver === "function") {
-    const ro = new ResizeObserver(() => layoutHourLabels());
+    const observedWidths = new WeakMap();
+    const ro = new ResizeObserver((entries) => {
+      let widthChanged = false;
+      for (const entry of entries) {
+        const width = entry.contentRect.width;
+        if (observedWidths.has(entry.target) && observedWidths.get(entry.target) !== width) {
+          widthChanged = true;
+        }
+        observedWidths.set(entry.target, width);
+      }
+      if (widthChanged) layoutHourLabels();
+    });
     if (elements.timelineTrackArea) ro.observe(elements.timelineTrackArea);
     if (elements.tomorrowTrackArea) ro.observe(elements.tomorrowTrackArea);
   }

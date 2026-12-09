@@ -10,7 +10,7 @@
 html,
 body {
   color-scheme: dark;
-  background-color: #0B0D17;
+  background-color: #0B0D17 !important;
 }
 html {
   min-height: 100%;
@@ -25,7 +25,8 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 body {
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh;
   scrollbar-width: none;
   -ms-overflow-style: none;
   user-select: none;

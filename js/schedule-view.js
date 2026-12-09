@@ -7,7 +7,7 @@
   const HISTORY_KEY = "pixel-svitla.schedule.days.v1";
   const QUEUE_NAMES = window.PIXEL_SVITLA_CONFIG.QUEUE_NAMES;
   const KYIV_TIME_ZONE = "Europe/Kyiv";
-  const POLL_INTERVAL_MS = 5 * 60 * 1000;
+  const POLL_INTERVAL_MS = 120_000;
   const RESUME_DEBOUNCE_MS = 5 * 1000;
 
   const dateFormatter = new Intl.DateTimeFormat("en-CA", {

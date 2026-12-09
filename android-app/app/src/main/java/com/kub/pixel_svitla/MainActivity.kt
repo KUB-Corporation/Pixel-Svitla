@@ -256,7 +256,7 @@ private fun PixelSvitlaApp(viewModel: ScheduleViewModel = viewModel()) {
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                delay(5 * 60 * 1_000L)
+                delay(2 * 60 * 1_000L)
                 viewModel.refresh()
             }
         }

@@ -2,6 +2,8 @@ const REPOSITORY = "KUB-Corporation/Pixel-Svitla";
 const DATA_PATH = "data/schedule.json";
 const SOURCE_URL = "https://hoe.com.ua/page/pogodinni-vidkljuchennja";
 const SOURCE_KEY = "current-schedule";
+const METADATA_KEY = "sync-metadata";
+const CRON = "*/2 * * * *";
 const KYIV_ZONE = "Europe/Kyiv";
 const QUEUE_IDS = Array.from({ length: 6 }, (_, index) => [
   `${index + 1}.1`,
@@ -125,7 +127,7 @@ export function parseScheduleHtml(html) {
   return { date, queues };
 }
 
-function makeQueueRecord(intervals, updatedAt, active = false, previousOutages = []) {
+function makeQueueRecord(intervals, updatedAt, active = false, previousOutages = [], now = new Date()) {
   const outages = intervals.map(({ start, end }) => ({
     from: formatClock(start),
     to: formatClock(end)
@@ -156,7 +158,7 @@ function makeQueueRecord(intervals, updatedAt, active = false, previousOutages =
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23"
-  }).formatToParts(new Date())
+  }).formatToParts(now)
     .filter((part) => part.type !== "literal")
     .map((part) => [part.type, part.value]));
   const nowMinutes = Number(nowParts.hour) * 60 + Number(nowParts.minute);
@@ -224,7 +226,8 @@ export function buildDocument(parsed, previous, now = new Date()) {
           parsed.queues[queueId],
           updatedAt,
           date === todayDate,
-          priorQueues?.[queueId]?.outages || []
+          priorQueues?.[queueId]?.outages || [],
+          now
         )
       ]))
       : (previousRecord?.queues || {});
@@ -358,11 +361,27 @@ async function updateGitHubFile(document, token) {
 
 export async function syncSchedule(env, dependencies = {}) {
   if (!env.SCHEDULE_KV) throw new Error("SCHEDULE_KV binding is not configured");
+  const checkedAt = new Date(dependencies.now || Date.now()).toISOString();
+  const previousMetadata = await env.SCHEDULE_KV.get(METADATA_KEY, "json");
+  const metadata = {
+    lastCheckedAt: checkedAt,
+    lastUpdatedAt: previousMetadata?.lastUpdatedAt || null,
+    scheduleDate: previousMetadata?.scheduleDate || null,
+    sourceStatus: previousMetadata?.sourceStatus || null
+  };
+  await env.SCHEDULE_KV.put(METADATA_KEY, JSON.stringify(metadata));
+
   const sourceUrl = env.SOURCE_URL || SOURCE_URL;
   const html = await fetchSource(sourceUrl, dependencies.fetch || fetch, dependencies.sleep);
   const parsed = parseScheduleHtml(html);
   const previous = await env.SCHEDULE_KV.get(SOURCE_KEY, "json");
-  const document = buildDocument(parsed, previous);
+  const document = buildDocument(parsed, previous, new Date(checkedAt));
+  const checkedMetadata = {
+    ...metadata,
+    scheduleDate: parsed.date,
+    sourceStatus: document.sourceStatus
+  };
+  await env.SCHEDULE_KV.put(METADATA_KEY, JSON.stringify(checkedMetadata));
 
   if (schedulesEqual(document, previous)) {
     await env.SCHEDULE_KV.put(SOURCE_KEY, JSON.stringify(document));
@@ -371,6 +390,10 @@ export async function syncSchedule(env, dependencies = {}) {
 
   const commitUrl = await updateGitHubFile(document, env.GITHUB_TOKEN);
   await env.SCHEDULE_KV.put(SOURCE_KEY, JSON.stringify(document));
+  await env.SCHEDULE_KV.put(METADATA_KEY, JSON.stringify({
+    ...checkedMetadata,
+    lastUpdatedAt: document.updatedAt
+  }));
   return {
     status: "updated",
     date: document.date,
@@ -398,10 +421,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/" || url.pathname === "/health") {
+      if (!env.SCHEDULE_KV) {
+        return jsonResponse({ error: "SCHEDULE_KV binding is not configured" }, 503);
+      }
+      const metadata = await env.SCHEDULE_KV.get(METADATA_KEY, "json");
       return jsonResponse({
         name: "pixel-svitla-worker",
         status: "ok",
-        cron: "*/2 * * * *",
+        cron: CRON,
+        lastCheckedAt: metadata?.lastCheckedAt || null,
+        lastUpdatedAt: metadata?.lastUpdatedAt || null,
+        scheduleDate: metadata?.scheduleDate || null,
+        sourceStatus: metadata?.sourceStatus || null,
         trigger: "POST /trigger"
       });
     }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDocument, parseScheduleHtml, schedulesEqual } from "../src/index.js";
+import worker, { buildDocument, parseScheduleHtml, schedulesEqual, syncSchedule } from "../src/index.js";
 
 const sourceHtml = `
   <h2>Погодинні відключення</h2>
@@ -65,4 +65,71 @@ test("builds the site-compatible day and queue structure", () => {
   assert.deepEqual(document.queues["1.1"].outages[0], { from: "05:00", to: "08:00" });
   assert.equal(document.today.date, "2026-12-09");
   assert.equal(document.tomorrow.sourceStatus, "not_published");
+});
+
+test("health exposes persisted schedule synchronization metadata", async () => {
+  const response = await worker.fetch(
+    new Request("https://worker.example/health"),
+    {
+      SCHEDULE_KV: {
+        async get(key) {
+          assert.equal(key, "sync-metadata");
+          return {
+            lastCheckedAt: "2026-12-09T12:00:00.000Z",
+            lastUpdatedAt: "2026-12-09T11:00:00.000Z",
+            scheduleDate: "2026-12-09",
+            sourceStatus: "live"
+          };
+        }
+      }
+    }
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.cron, "*/2 * * * *");
+  assert.equal(body.lastCheckedAt, "2026-12-09T12:00:00.000Z");
+  assert.equal(body.lastUpdatedAt, "2026-12-09T11:00:00.000Z");
+  assert.equal(body.scheduleDate, "2026-12-09");
+  assert.equal(body.sourceStatus, "live");
+});
+
+test("successful unchanged checks advance lastCheckedAt without changing lastUpdatedAt", async () => {
+  const now = new Date("2026-12-09T12:00:00.000Z");
+  const parsed = parseScheduleHtml(sourceHtml);
+  const initialSchedule = buildDocument(parsed, null, now);
+  const previousSchedule = buildDocument(parsed, initialSchedule, now);
+  const values = new Map([
+    ["current-schedule", previousSchedule],
+    ["sync-metadata", {
+      lastCheckedAt: "2026-12-09T11:00:00.000Z",
+      lastUpdatedAt: "2026-12-09T10:00:00.000Z",
+      scheduleDate: "2026-12-09",
+      sourceStatus: "live"
+    }]
+  ]);
+  const kv = {
+    async get(key) {
+      return values.get(key) || null;
+    },
+    async put(key, value) {
+      values.set(key, JSON.parse(value));
+    }
+  };
+
+  const result = await syncSchedule(
+    { SCHEDULE_KV: kv },
+    {
+      now,
+      fetch: async () => new Response(sourceHtml)
+    }
+  );
+
+  assert.equal(result.status, "unchanged");
+  assert.deepEqual(values.get("sync-metadata"), {
+    lastCheckedAt: "2026-12-09T12:00:00.000Z",
+    lastUpdatedAt: "2026-12-09T10:00:00.000Z",
+    scheduleDate: "2026-12-09",
+    sourceStatus: "live"
+  });
 });

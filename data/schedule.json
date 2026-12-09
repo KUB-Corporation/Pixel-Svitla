@@ -4,7 +4,7 @@
   "sourceStatus": "live",
   "region": "Хмельницька область",
   "timezone": "Europe/Kyiv",
-  "updatedAt": "2026-12-09T19:00:48.505Z",
+  "updatedAt": "2026-12-09T19:30:48.512Z",
   "queues": {
     "1.1": {
       "isLightOn": true,
@@ -82,7 +82,7 @@
           "to": "21:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "1.2": {
       "isLightOn": true,
@@ -160,7 +160,7 @@
           "to": "20:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "2.1": {
       "isLightOn": false,
@@ -238,7 +238,7 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "2.2": {
       "isLightOn": true,
@@ -316,7 +316,7 @@
           "to": "21:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "3.1": {
       "isLightOn": true,
@@ -402,7 +402,7 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "3.2": {
       "isLightOn": true,
@@ -475,7 +475,7 @@
           "to": "17:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "4.1": {
       "isLightOn": false,
@@ -561,7 +561,7 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "4.2": {
       "isLightOn": false,
@@ -634,7 +634,7 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "5.1": {
       "isLightOn": true,
@@ -712,7 +712,7 @@
           "to": "20:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "5.2": {
       "isLightOn": false,
@@ -790,7 +790,7 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "6.1": {
       "isLightOn": true,
@@ -850,7 +850,7 @@
           "to": "19:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     },
     "6.2": {
       "isLightOn": false,
@@ -905,10 +905,10 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-09T19:00:48.505Z"
+      "updatedAt": "2026-12-09T19:30:48.512Z"
     }
   },
-  "checkedAt": "2026-12-09T19:00:48.505Z",
+  "checkedAt": "2026-12-09T19:32:48.515Z",
   "yesterday": {
     "date": "2026-12-08",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
@@ -924,7 +924,7 @@
     "sourceStatus": "live",
     "region": "Хмельницька область",
     "timezone": "Europe/Kyiv",
-    "updatedAt": "2026-12-09T19:00:48.505Z",
+    "updatedAt": "2026-12-09T19:30:48.512Z",
     "queues": {
       "1.1": {
         "isLightOn": true,
@@ -1002,7 +1002,7 @@
             "to": "21:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "1.2": {
         "isLightOn": true,
@@ -1080,7 +1080,7 @@
             "to": "20:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "2.1": {
         "isLightOn": false,
@@ -1158,7 +1158,7 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "2.2": {
         "isLightOn": true,
@@ -1236,7 +1236,7 @@
             "to": "21:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "3.1": {
         "isLightOn": true,
@@ -1322,7 +1322,7 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "3.2": {
         "isLightOn": true,
@@ -1395,7 +1395,7 @@
             "to": "17:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "4.1": {
         "isLightOn": false,
@@ -1481,7 +1481,7 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "4.2": {
         "isLightOn": false,
@@ -1554,7 +1554,7 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "5.1": {
         "isLightOn": true,
@@ -1632,7 +1632,7 @@
             "to": "20:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "5.2": {
         "isLightOn": false,
@@ -1710,7 +1710,7 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "6.1": {
         "isLightOn": true,
@@ -1770,7 +1770,7 @@
             "to": "19:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       },
       "6.2": {
         "isLightOn": false,
@@ -1825,17 +1825,616 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-09T19:00:48.505Z"
+        "updatedAt": "2026-12-09T19:30:48.512Z"
       }
     }
   },
   "tomorrow": {
     "date": "2026-12-10",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
-    "sourceStatus": "not_published",
+    "sourceStatus": "live",
     "region": "Хмельницька область",
     "timezone": "Europe/Kyiv",
-    "updatedAt": null,
-    "queues": {}
+    "updatedAt": "2026-12-09T19:32:48.515Z",
+    "queues": {
+      "1.1": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "04:00",
+            "on": true
+          },
+          {
+            "from": "04:00",
+            "to": "06:00",
+            "on": false
+          },
+          {
+            "from": "06:00",
+            "to": "16:00",
+            "on": true
+          },
+          {
+            "from": "16:00",
+            "to": "19:00",
+            "on": false
+          },
+          {
+            "from": "19:00",
+            "to": "22:00",
+            "on": true
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": false
+          }
+        ],
+        "outages": [
+          {
+            "from": "04:00",
+            "to": "06:00"
+          },
+          {
+            "from": "16:00",
+            "to": "19:00"
+          },
+          {
+            "from": "22:00",
+            "to": "24:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "1.2": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "15:00",
+            "on": true
+          },
+          {
+            "from": "15:00",
+            "to": "18:00",
+            "on": false
+          },
+          {
+            "from": "18:00",
+            "to": "22:00",
+            "on": true
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": false
+          }
+        ],
+        "outages": [
+          {
+            "from": "15:00",
+            "to": "18:00"
+          },
+          {
+            "from": "22:00",
+            "to": "24:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "2.1": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "24:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "02:00",
+            "on": false
+          },
+          {
+            "from": "02:00",
+            "to": "08:00",
+            "on": true
+          },
+          {
+            "from": "08:00",
+            "to": "10:00",
+            "on": false
+          },
+          {
+            "from": "10:00",
+            "to": "16:00",
+            "on": true
+          },
+          {
+            "from": "16:00",
+            "to": "20:00",
+            "on": false
+          },
+          {
+            "from": "20:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "00:00",
+            "to": "02:00"
+          },
+          {
+            "from": "08:00",
+            "to": "10:00"
+          },
+          {
+            "from": "16:00",
+            "to": "20:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "2.2": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "02:00",
+            "on": true
+          },
+          {
+            "from": "02:00",
+            "to": "04:00",
+            "on": false
+          },
+          {
+            "from": "04:00",
+            "to": "16:00",
+            "on": true
+          },
+          {
+            "from": "16:00",
+            "to": "19:00",
+            "on": false
+          },
+          {
+            "from": "19:00",
+            "to": "22:00",
+            "on": true
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": false
+          }
+        ],
+        "outages": [
+          {
+            "from": "02:00",
+            "to": "04:00"
+          },
+          {
+            "from": "16:00",
+            "to": "19:00"
+          },
+          {
+            "from": "22:00",
+            "to": "24:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "3.1": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "24:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "06:00",
+            "on": true
+          },
+          {
+            "from": "06:00",
+            "to": "09:00",
+            "on": false
+          },
+          {
+            "from": "09:00",
+            "to": "12:00",
+            "on": true
+          },
+          {
+            "from": "12:00",
+            "to": "16:00",
+            "on": false
+          },
+          {
+            "from": "16:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "06:00",
+            "to": "09:00"
+          },
+          {
+            "from": "12:00",
+            "to": "16:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "3.2": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "24:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "06:00",
+            "on": true
+          },
+          {
+            "from": "06:00",
+            "to": "09:00",
+            "on": false
+          },
+          {
+            "from": "09:00",
+            "to": "12:00",
+            "on": true
+          },
+          {
+            "from": "12:00",
+            "to": "16:00",
+            "on": false
+          },
+          {
+            "from": "16:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "06:00",
+            "to": "09:00"
+          },
+          {
+            "from": "12:00",
+            "to": "16:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "4.1": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "24:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "06:00",
+            "on": true
+          },
+          {
+            "from": "06:00",
+            "to": "09:00",
+            "on": false
+          },
+          {
+            "from": "09:00",
+            "to": "12:00",
+            "on": true
+          },
+          {
+            "from": "12:00",
+            "to": "16:00",
+            "on": false
+          },
+          {
+            "from": "16:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "06:00",
+            "to": "09:00"
+          },
+          {
+            "from": "12:00",
+            "to": "16:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "4.2": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "12:00",
+            "on": true
+          },
+          {
+            "from": "12:00",
+            "to": "15:00",
+            "on": false
+          },
+          {
+            "from": "15:00",
+            "to": "18:00",
+            "on": true
+          },
+          {
+            "from": "18:00",
+            "to": "22:00",
+            "on": false
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "12:00",
+            "to": "15:00"
+          },
+          {
+            "from": "18:00",
+            "to": "22:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "5.1": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "09:00",
+            "on": true
+          },
+          {
+            "from": "09:00",
+            "to": "12:00",
+            "on": false
+          },
+          {
+            "from": "12:00",
+            "to": "19:00",
+            "on": true
+          },
+          {
+            "from": "19:00",
+            "to": "22:00",
+            "on": false
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "09:00",
+            "to": "12:00"
+          },
+          {
+            "from": "19:00",
+            "to": "22:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "5.2": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "09:00",
+            "on": true
+          },
+          {
+            "from": "09:00",
+            "to": "12:00",
+            "on": false
+          },
+          {
+            "from": "12:00",
+            "to": "19:00",
+            "on": true
+          },
+          {
+            "from": "19:00",
+            "to": "22:00",
+            "on": false
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "09:00",
+            "to": "12:00"
+          },
+          {
+            "from": "19:00",
+            "to": "22:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "6.1": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "22:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "09:00",
+            "on": true
+          },
+          {
+            "from": "09:00",
+            "to": "12:00",
+            "on": false
+          },
+          {
+            "from": "12:00",
+            "to": "19:00",
+            "on": true
+          },
+          {
+            "from": "19:00",
+            "to": "22:00",
+            "on": false
+          },
+          {
+            "from": "22:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "09:00",
+            "to": "12:00"
+          },
+          {
+            "from": "19:00",
+            "to": "22:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      },
+      "6.2": {
+        "isLightOn": null,
+        "currentPeriod": null,
+        "nextChangeAt": "24:00",
+        "shifted": false,
+        "previousEnd": null,
+        "previousStart": null,
+        "shiftDetectedAt": null,
+        "timeline": [
+          {
+            "from": "00:00",
+            "to": "10:00",
+            "on": true
+          },
+          {
+            "from": "10:00",
+            "to": "12:00",
+            "on": false
+          },
+          {
+            "from": "12:00",
+            "to": "15:00",
+            "on": true
+          },
+          {
+            "from": "15:00",
+            "to": "19:00",
+            "on": false
+          },
+          {
+            "from": "19:00",
+            "to": "24:00",
+            "on": true
+          }
+        ],
+        "outages": [
+          {
+            "from": "10:00",
+            "to": "12:00"
+          },
+          {
+            "from": "15:00",
+            "to": "19:00"
+          }
+        ],
+        "previousOutages": [],
+        "updatedAt": "2026-12-09T19:32:48.515Z"
+      }
+    }
   }
 }

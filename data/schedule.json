@@ -4,7 +4,7 @@
   "sourceStatus": "live",
   "region": "Хмельницька область",
   "timezone": "Europe/Kyiv",
-  "updatedAt": "2026-12-10T12:00:48.477Z",
+  "updatedAt": "2026-12-10T13:00:48.474Z",
   "queues": {
     "1.1": {
       "isLightOn": true,
@@ -77,15 +77,15 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "1.2": {
-      "isLightOn": false,
+      "isLightOn": true,
       "currentPeriod": {
-        "from": "14:00",
-        "to": "15:00"
+        "from": "15:00",
+        "to": "24:00"
       },
-      "nextChangeAt": "15:00",
+      "nextChangeAt": "24:00",
       "shifted": false,
       "previousEnd": null,
       "previousStart": null,
@@ -119,7 +119,7 @@
           "to": "15:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "2.1": {
       "isLightOn": true,
@@ -192,7 +192,7 @@
           "to": "20:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "2.2": {
       "isLightOn": true,
@@ -234,7 +234,7 @@
           "to": "14:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "3.1": {
       "isLightOn": false,
@@ -294,7 +294,7 @@
           "to": "16:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "3.2": {
       "isLightOn": false,
@@ -354,7 +354,7 @@
           "to": "16:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "4.1": {
       "isLightOn": false,
@@ -414,7 +414,7 @@
           "to": "16:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "4.2": {
       "isLightOn": true,
@@ -456,7 +456,7 @@
           "to": "12:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "5.1": {
       "isLightOn": true,
@@ -516,7 +516,7 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "5.2": {
       "isLightOn": true,
@@ -576,7 +576,7 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "6.1": {
       "isLightOn": true,
@@ -636,15 +636,15 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     },
     "6.2": {
-      "isLightOn": true,
+      "isLightOn": false,
       "currentPeriod": {
-        "from": "12:00",
-        "to": "15:00"
+        "from": "15:00",
+        "to": "19:00"
       },
-      "nextChangeAt": "15:00",
+      "nextChangeAt": "19:00",
       "shifted": false,
       "previousEnd": null,
       "previousStart": null,
@@ -696,10 +696,10 @@
           "to": "19:00"
         }
       ],
-      "updatedAt": "2026-12-10T12:00:48.477Z"
+      "updatedAt": "2026-12-10T13:00:48.474Z"
     }
   },
-  "checkedAt": "2026-12-10T12:00:48.477Z",
+  "checkedAt": "2026-12-10T13:00:48.474Z",
   "yesterday": {
     "date": "2026-12-09",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
@@ -1617,7 +1617,7 @@
     "sourceStatus": "live",
     "region": "Хмельницька область",
     "timezone": "Europe/Kyiv",
-    "updatedAt": "2026-12-10T12:00:48.477Z",
+    "updatedAt": "2026-12-10T13:00:48.474Z",
     "queues": {
       "1.1": {
         "isLightOn": true,
@@ -1690,15 +1690,15 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "1.2": {
-        "isLightOn": false,
+        "isLightOn": true,
         "currentPeriod": {
-          "from": "14:00",
-          "to": "15:00"
+          "from": "15:00",
+          "to": "24:00"
         },
-        "nextChangeAt": "15:00",
+        "nextChangeAt": "24:00",
         "shifted": false,
         "previousEnd": null,
         "previousStart": null,
@@ -1732,7 +1732,7 @@
             "to": "15:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "2.1": {
         "isLightOn": true,
@@ -1805,7 +1805,7 @@
             "to": "20:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "2.2": {
         "isLightOn": true,
@@ -1847,7 +1847,7 @@
             "to": "14:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "3.1": {
         "isLightOn": false,
@@ -1907,7 +1907,7 @@
             "to": "16:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "3.2": {
         "isLightOn": false,
@@ -1967,7 +1967,7 @@
             "to": "16:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "4.1": {
         "isLightOn": false,
@@ -2027,7 +2027,7 @@
             "to": "16:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "4.2": {
         "isLightOn": true,
@@ -2069,7 +2069,7 @@
             "to": "12:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "5.1": {
         "isLightOn": true,
@@ -2129,7 +2129,7 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "5.2": {
         "isLightOn": true,
@@ -2189,7 +2189,7 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "6.1": {
         "isLightOn": true,
@@ -2249,15 +2249,15 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       },
       "6.2": {
-        "isLightOn": true,
+        "isLightOn": false,
         "currentPeriod": {
-          "from": "12:00",
-          "to": "15:00"
+          "from": "15:00",
+          "to": "19:00"
         },
-        "nextChangeAt": "15:00",
+        "nextChangeAt": "19:00",
         "shifted": false,
         "previousEnd": null,
         "previousStart": null,
@@ -2309,7 +2309,7 @@
             "to": "19:00"
           }
         ],
-        "updatedAt": "2026-12-10T12:00:48.477Z"
+        "updatedAt": "2026-12-10T13:00:48.474Z"
       }
     }
   },

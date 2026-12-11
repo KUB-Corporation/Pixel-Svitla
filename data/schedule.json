@@ -730,7 +730,7 @@
       "updatedAt": "2026-12-11T19:34:48.443Z"
     }
   },
-  "checkedAt": "2026-12-11T19:36:48.520Z",
+  "checkedAt": "2026-12-11T19:38:48.448Z",
   "yesterday": {
     "date": "2026-12-10",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
@@ -2023,7 +2023,7 @@
     "sourceStatus": "live",
     "region": "Хмельницька область",
     "timezone": "Europe/Kyiv",
-    "updatedAt": "2026-12-11T19:36:48.520Z",
+    "updatedAt": "2026-12-11T19:38:48.448Z",
     "queues": {
       "1.1": {
         "isLightOn": null,
@@ -2070,8 +2070,17 @@
             "to": "20:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "06:00",
+            "to": "10:00"
+          },
+          {
+            "from": "17:00",
+            "to": "20:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "1.2": {
         "isLightOn": null,
@@ -2118,8 +2127,17 @@
             "to": "20:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "06:00",
+            "to": "10:00"
+          },
+          {
+            "from": "17:00",
+            "to": "20:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "2.1": {
         "isLightOn": null,
@@ -2166,8 +2184,17 @@
             "to": "21:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "08:00",
+            "to": "10:00"
+          },
+          {
+            "from": "17:00",
+            "to": "21:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "2.2": {
         "isLightOn": null,
@@ -2214,8 +2241,17 @@
             "to": "17:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "08:00",
+            "to": "10:00"
+          },
+          {
+            "from": "13:00",
+            "to": "17:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "3.1": {
         "isLightOn": null,
@@ -2262,8 +2298,17 @@
             "to": "22:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "10:00",
+            "to": "13:00"
+          },
+          {
+            "from": "19:00",
+            "to": "22:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "3.2": {
         "isLightOn": null,
@@ -2310,8 +2355,17 @@
             "to": "19:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "10:00",
+            "to": "13:00"
+          },
+          {
+            "from": "16:00",
+            "to": "19:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "4.1": {
         "isLightOn": null,
@@ -2358,8 +2412,17 @@
             "to": "20:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "10:00",
+            "to": "13:00"
+          },
+          {
+            "from": "17:00",
+            "to": "20:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "4.2": {
         "isLightOn": null,
@@ -2406,8 +2469,17 @@
             "to": "22:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "10:00",
+            "to": "13:00"
+          },
+          {
+            "from": "20:00",
+            "to": "22:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "5.1": {
         "isLightOn": null,
@@ -2449,8 +2521,17 @@
             "to": "24:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "13:00",
+            "to": "17:00"
+          },
+          {
+            "from": "22:00",
+            "to": "24:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "5.2": {
         "isLightOn": null,
@@ -2492,8 +2573,17 @@
             "to": "24:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "13:00",
+            "to": "17:00"
+          },
+          {
+            "from": "22:00",
+            "to": "24:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "6.1": {
         "isLightOn": null,
@@ -2554,8 +2644,21 @@
             "to": "22:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "06:00",
+            "to": "08:00"
+          },
+          {
+            "from": "13:00",
+            "to": "17:00"
+          },
+          {
+            "from": "20:00",
+            "to": "22:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       },
       "6.2": {
         "isLightOn": null,
@@ -2597,8 +2700,17 @@
             "to": "24:00"
           }
         ],
-        "previousOutages": [],
-        "updatedAt": "2026-12-11T19:36:48.520Z"
+        "previousOutages": [
+          {
+            "from": "12:00",
+            "to": "16:00"
+          },
+          {
+            "from": "21:00",
+            "to": "24:00"
+          }
+        ],
+        "updatedAt": "2026-12-11T19:38:48.448Z"
       }
     }
   }

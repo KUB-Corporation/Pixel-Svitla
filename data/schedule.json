@@ -4,12 +4,12 @@
   "sourceStatus": "live",
   "region": "Хмельницька область",
   "timezone": "Europe/Kyiv",
-  "updatedAt": "2026-12-12T11:00:48.475Z",
+  "updatedAt": "2026-12-12T11:32:48.485Z",
   "queues": {
     "1.1": {
-      "isLightOn": true,
+      "isLightOn": false,
       "currentPeriod": {
-        "from": "10:00",
+        "from": "13:30",
         "to": "17:00"
       },
       "nextChangeAt": "17:00",
@@ -20,38 +20,33 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "06:00",
+          "to": "13:30",
           "on": true
         },
         {
-          "from": "06:00",
-          "to": "10:00",
-          "on": false
-        },
-        {
-          "from": "10:00",
+          "from": "13:30",
           "to": "17:00",
-          "on": true
+          "on": false
         },
         {
           "from": "17:00",
-          "to": "20:00",
-          "on": false
+          "to": "21:00",
+          "on": true
         },
         {
-          "from": "20:00",
+          "from": "21:00",
           "to": "24:00",
-          "on": true
+          "on": false
         }
       ],
       "outages": [
         {
-          "from": "06:00",
-          "to": "10:00"
+          "from": "13:30",
+          "to": "17:00"
         },
         {
-          "from": "17:00",
-          "to": "20:00"
+          "from": "21:00",
+          "to": "24:00"
         }
       ],
       "previousOutages": [
@@ -64,12 +59,12 @@
           "to": "20:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "1.2": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "10:00",
+        "from": "00:00",
         "to": "17:00"
       },
       "nextChangeAt": "17:00",
@@ -80,38 +75,24 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "06:00",
-          "on": true
-        },
-        {
-          "from": "06:00",
-          "to": "10:00",
-          "on": false
-        },
-        {
-          "from": "10:00",
           "to": "17:00",
           "on": true
         },
         {
           "from": "17:00",
-          "to": "20:00",
+          "to": "21:00",
           "on": false
         },
         {
-          "from": "20:00",
+          "from": "21:00",
           "to": "24:00",
           "on": true
         }
       ],
       "outages": [
         {
-          "from": "06:00",
-          "to": "10:00"
-        },
-        {
           "from": "17:00",
-          "to": "20:00"
+          "to": "21:00"
         }
       ],
       "previousOutages": [
@@ -124,15 +105,15 @@
           "to": "20:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "2.1": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "12:00",
-        "to": "24:00"
+        "from": "00:00",
+        "to": "17:00"
       },
-      "nextChangeAt": "24:00",
+      "nextChangeAt": "17:00",
       "shifted": false,
       "previousEnd": null,
       "previousStart": null,
@@ -140,24 +121,24 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "10:00",
+          "to": "17:00",
           "on": true
         },
         {
-          "from": "10:00",
-          "to": "12:00",
+          "from": "17:00",
+          "to": "21:00",
           "on": false
         },
         {
-          "from": "12:00",
+          "from": "21:00",
           "to": "24:00",
           "on": true
         }
       ],
       "outages": [
         {
-          "from": "10:00",
-          "to": "12:00"
+          "from": "17:00",
+          "to": "21:00"
         }
       ],
       "previousOutages": [
@@ -166,7 +147,7 @@
           "to": "12:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "2.2": {
       "isLightOn": false,
@@ -182,16 +163,6 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "08:00",
-          "on": true
-        },
-        {
-          "from": "08:00",
-          "to": "10:00",
-          "on": false
-        },
-        {
-          "from": "10:00",
           "to": "13:00",
           "on": true
         },
@@ -202,18 +173,23 @@
         },
         {
           "from": "17:00",
-          "to": "24:00",
+          "to": "21:00",
           "on": true
+        },
+        {
+          "from": "21:00",
+          "to": "24:00",
+          "on": false
         }
       ],
       "outages": [
         {
-          "from": "08:00",
-          "to": "10:00"
-        },
-        {
           "from": "13:00",
           "to": "17:00"
+        },
+        {
+          "from": "21:00",
+          "to": "24:00"
         }
       ],
       "previousOutages": [
@@ -226,15 +202,15 @@
           "to": "17:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "3.1": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "13:00",
-        "to": "19:00"
+        "from": "00:00",
+        "to": "17:00"
       },
-      "nextChangeAt": "19:00",
+      "nextChangeAt": "17:00",
       "shifted": false,
       "previousEnd": null,
       "previousStart": null,
@@ -242,38 +218,24 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "10:00",
+          "to": "17:00",
           "on": true
         },
         {
-          "from": "10:00",
-          "to": "13:00",
+          "from": "17:00",
+          "to": "21:00",
           "on": false
         },
         {
-          "from": "13:00",
-          "to": "19:00",
-          "on": true
-        },
-        {
-          "from": "19:00",
-          "to": "22:00",
-          "on": false
-        },
-        {
-          "from": "22:00",
+          "from": "21:00",
           "to": "24:00",
           "on": true
         }
       ],
       "outages": [
         {
-          "from": "10:00",
-          "to": "13:00"
-        },
-        {
-          "from": "19:00",
-          "to": "22:00"
+          "from": "17:00",
+          "to": "21:00"
         }
       ],
       "previousOutages": [
@@ -286,12 +248,12 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "3.2": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "13:00",
+        "from": "00:00",
         "to": "16:00"
       },
       "nextChangeAt": "16:00",
@@ -302,38 +264,24 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "10:00",
-          "on": true
-        },
-        {
-          "from": "10:00",
-          "to": "13:00",
-          "on": false
-        },
-        {
-          "from": "13:00",
           "to": "16:00",
           "on": true
         },
         {
           "from": "16:00",
-          "to": "19:00",
+          "to": "20:00",
           "on": false
         },
         {
-          "from": "19:00",
+          "from": "20:00",
           "to": "24:00",
           "on": true
         }
       ],
       "outages": [
         {
-          "from": "10:00",
-          "to": "13:00"
-        },
-        {
           "from": "16:00",
-          "to": "19:00"
+          "to": "20:00"
         }
       ],
       "previousOutages": [
@@ -346,15 +294,15 @@
           "to": "19:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "4.1": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "10:00",
-        "to": "24:00"
+        "from": "00:00",
+        "to": "17:00"
       },
-      "nextChangeAt": "24:00",
+      "nextChangeAt": "17:00",
       "shifted": false,
       "previousEnd": null,
       "previousStart": null,
@@ -362,24 +310,24 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "09:00",
+          "to": "17:00",
           "on": true
         },
         {
-          "from": "09:00",
-          "to": "10:00",
+          "from": "17:00",
+          "to": "21:00",
           "on": false
         },
         {
-          "from": "10:00",
+          "from": "21:00",
           "to": "24:00",
           "on": true
         }
       ],
       "outages": [
         {
-          "from": "09:00",
-          "to": "10:00"
+          "from": "17:00",
+          "to": "21:00"
         }
       ],
       "previousOutages": [
@@ -388,15 +336,15 @@
           "to": "10:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "4.2": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "13:00",
-        "to": "20:00"
+        "from": "00:00",
+        "to": "17:00"
       },
-      "nextChangeAt": "20:00",
+      "nextChangeAt": "17:00",
       "shifted": false,
       "previousEnd": null,
       "previousStart": null,
@@ -404,38 +352,24 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "10:00",
+          "to": "17:00",
           "on": true
         },
         {
-          "from": "10:00",
-          "to": "13:00",
+          "from": "17:00",
+          "to": "21:00",
           "on": false
         },
         {
-          "from": "13:00",
-          "to": "20:00",
-          "on": true
-        },
-        {
-          "from": "20:00",
-          "to": "22:00",
-          "on": false
-        },
-        {
-          "from": "22:00",
+          "from": "21:00",
           "to": "24:00",
           "on": true
         }
       ],
       "outages": [
         {
-          "from": "10:00",
-          "to": "13:00"
-        },
-        {
-          "from": "20:00",
-          "to": "22:00"
+          "from": "17:00",
+          "to": "21:00"
         }
       ],
       "previousOutages": [
@@ -448,7 +382,7 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "5.1": {
       "isLightOn": false,
@@ -474,11 +408,11 @@
         },
         {
           "from": "17:00",
-          "to": "22:00",
+          "to": "21:00",
           "on": true
         },
         {
-          "from": "22:00",
+          "from": "21:00",
           "to": "24:00",
           "on": false
         }
@@ -489,7 +423,7 @@
           "to": "17:00"
         },
         {
-          "from": "22:00",
+          "from": "21:00",
           "to": "24:00"
         }
       ],
@@ -503,7 +437,7 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "5.2": {
       "isLightOn": false,
@@ -529,11 +463,11 @@
         },
         {
           "from": "17:00",
-          "to": "22:00",
+          "to": "21:00",
           "on": true
         },
         {
-          "from": "22:00",
+          "from": "21:00",
           "to": "24:00",
           "on": false
         }
@@ -544,7 +478,7 @@
           "to": "17:00"
         },
         {
-          "from": "22:00",
+          "from": "21:00",
           "to": "24:00"
         }
       ],
@@ -558,7 +492,7 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "6.1": {
       "isLightOn": false,
@@ -574,16 +508,6 @@
       "timeline": [
         {
           "from": "00:00",
-          "to": "06:00",
-          "on": true
-        },
-        {
-          "from": "06:00",
-          "to": "08:00",
-          "on": false
-        },
-        {
-          "from": "08:00",
           "to": "13:00",
           "on": true
         },
@@ -599,27 +523,18 @@
         },
         {
           "from": "20:00",
-          "to": "22:00",
-          "on": false
-        },
-        {
-          "from": "22:00",
           "to": "24:00",
-          "on": true
+          "on": false
         }
       ],
       "outages": [
-        {
-          "from": "06:00",
-          "to": "08:00"
-        },
         {
           "from": "13:00",
           "to": "17:00"
         },
         {
           "from": "20:00",
-          "to": "22:00"
+          "to": "24:00"
         }
       ],
       "previousOutages": [
@@ -636,7 +551,7 @@
           "to": "22:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     },
     "6.2": {
       "isLightOn": false,
@@ -691,10 +606,10 @@
           "to": "24:00"
         }
       ],
-      "updatedAt": "2026-12-12T11:00:48.475Z"
+      "updatedAt": "2026-12-12T11:32:48.485Z"
     }
   },
-  "checkedAt": "2026-12-12T11:00:48.475Z",
+  "checkedAt": "2026-12-12T11:32:48.485Z",
   "yesterday": {
     "date": "2026-12-11",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
@@ -1434,12 +1349,12 @@
     "sourceStatus": "live",
     "region": "Хмельницька область",
     "timezone": "Europe/Kyiv",
-    "updatedAt": "2026-12-12T11:00:48.475Z",
+    "updatedAt": "2026-12-12T11:32:48.485Z",
     "queues": {
       "1.1": {
-        "isLightOn": true,
+        "isLightOn": false,
         "currentPeriod": {
-          "from": "10:00",
+          "from": "13:30",
           "to": "17:00"
         },
         "nextChangeAt": "17:00",
@@ -1450,38 +1365,33 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "06:00",
+            "to": "13:30",
             "on": true
           },
           {
-            "from": "06:00",
-            "to": "10:00",
-            "on": false
-          },
-          {
-            "from": "10:00",
+            "from": "13:30",
             "to": "17:00",
-            "on": true
+            "on": false
           },
           {
             "from": "17:00",
-            "to": "20:00",
-            "on": false
+            "to": "21:00",
+            "on": true
           },
           {
-            "from": "20:00",
+            "from": "21:00",
             "to": "24:00",
-            "on": true
+            "on": false
           }
         ],
         "outages": [
           {
-            "from": "06:00",
-            "to": "10:00"
+            "from": "13:30",
+            "to": "17:00"
           },
           {
-            "from": "17:00",
-            "to": "20:00"
+            "from": "21:00",
+            "to": "24:00"
           }
         ],
         "previousOutages": [
@@ -1494,12 +1404,12 @@
             "to": "20:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "1.2": {
         "isLightOn": true,
         "currentPeriod": {
-          "from": "10:00",
+          "from": "00:00",
           "to": "17:00"
         },
         "nextChangeAt": "17:00",
@@ -1510,38 +1420,24 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "06:00",
-            "on": true
-          },
-          {
-            "from": "06:00",
-            "to": "10:00",
-            "on": false
-          },
-          {
-            "from": "10:00",
             "to": "17:00",
             "on": true
           },
           {
             "from": "17:00",
-            "to": "20:00",
+            "to": "21:00",
             "on": false
           },
           {
-            "from": "20:00",
+            "from": "21:00",
             "to": "24:00",
             "on": true
           }
         ],
         "outages": [
           {
-            "from": "06:00",
-            "to": "10:00"
-          },
-          {
             "from": "17:00",
-            "to": "20:00"
+            "to": "21:00"
           }
         ],
         "previousOutages": [
@@ -1554,15 +1450,15 @@
             "to": "20:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "2.1": {
         "isLightOn": true,
         "currentPeriod": {
-          "from": "12:00",
-          "to": "24:00"
+          "from": "00:00",
+          "to": "17:00"
         },
-        "nextChangeAt": "24:00",
+        "nextChangeAt": "17:00",
         "shifted": false,
         "previousEnd": null,
         "previousStart": null,
@@ -1570,24 +1466,24 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "10:00",
+            "to": "17:00",
             "on": true
           },
           {
-            "from": "10:00",
-            "to": "12:00",
+            "from": "17:00",
+            "to": "21:00",
             "on": false
           },
           {
-            "from": "12:00",
+            "from": "21:00",
             "to": "24:00",
             "on": true
           }
         ],
         "outages": [
           {
-            "from": "10:00",
-            "to": "12:00"
+            "from": "17:00",
+            "to": "21:00"
           }
         ],
         "previousOutages": [
@@ -1596,7 +1492,7 @@
             "to": "12:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "2.2": {
         "isLightOn": false,
@@ -1612,16 +1508,6 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "08:00",
-            "on": true
-          },
-          {
-            "from": "08:00",
-            "to": "10:00",
-            "on": false
-          },
-          {
-            "from": "10:00",
             "to": "13:00",
             "on": true
           },
@@ -1632,18 +1518,23 @@
           },
           {
             "from": "17:00",
-            "to": "24:00",
+            "to": "21:00",
             "on": true
+          },
+          {
+            "from": "21:00",
+            "to": "24:00",
+            "on": false
           }
         ],
         "outages": [
           {
-            "from": "08:00",
-            "to": "10:00"
-          },
-          {
             "from": "13:00",
             "to": "17:00"
+          },
+          {
+            "from": "21:00",
+            "to": "24:00"
           }
         ],
         "previousOutages": [
@@ -1656,15 +1547,15 @@
             "to": "17:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "3.1": {
         "isLightOn": true,
         "currentPeriod": {
-          "from": "13:00",
-          "to": "19:00"
+          "from": "00:00",
+          "to": "17:00"
         },
-        "nextChangeAt": "19:00",
+        "nextChangeAt": "17:00",
         "shifted": false,
         "previousEnd": null,
         "previousStart": null,
@@ -1672,38 +1563,24 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "10:00",
+            "to": "17:00",
             "on": true
           },
           {
-            "from": "10:00",
-            "to": "13:00",
+            "from": "17:00",
+            "to": "21:00",
             "on": false
           },
           {
-            "from": "13:00",
-            "to": "19:00",
-            "on": true
-          },
-          {
-            "from": "19:00",
-            "to": "22:00",
-            "on": false
-          },
-          {
-            "from": "22:00",
+            "from": "21:00",
             "to": "24:00",
             "on": true
           }
         ],
         "outages": [
           {
-            "from": "10:00",
-            "to": "13:00"
-          },
-          {
-            "from": "19:00",
-            "to": "22:00"
+            "from": "17:00",
+            "to": "21:00"
           }
         ],
         "previousOutages": [
@@ -1716,12 +1593,12 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "3.2": {
         "isLightOn": true,
         "currentPeriod": {
-          "from": "13:00",
+          "from": "00:00",
           "to": "16:00"
         },
         "nextChangeAt": "16:00",
@@ -1732,38 +1609,24 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "10:00",
-            "on": true
-          },
-          {
-            "from": "10:00",
-            "to": "13:00",
-            "on": false
-          },
-          {
-            "from": "13:00",
             "to": "16:00",
             "on": true
           },
           {
             "from": "16:00",
-            "to": "19:00",
+            "to": "20:00",
             "on": false
           },
           {
-            "from": "19:00",
+            "from": "20:00",
             "to": "24:00",
             "on": true
           }
         ],
         "outages": [
           {
-            "from": "10:00",
-            "to": "13:00"
-          },
-          {
             "from": "16:00",
-            "to": "19:00"
+            "to": "20:00"
           }
         ],
         "previousOutages": [
@@ -1776,15 +1639,15 @@
             "to": "19:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "4.1": {
         "isLightOn": true,
         "currentPeriod": {
-          "from": "10:00",
-          "to": "24:00"
+          "from": "00:00",
+          "to": "17:00"
         },
-        "nextChangeAt": "24:00",
+        "nextChangeAt": "17:00",
         "shifted": false,
         "previousEnd": null,
         "previousStart": null,
@@ -1792,24 +1655,24 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "09:00",
+            "to": "17:00",
             "on": true
           },
           {
-            "from": "09:00",
-            "to": "10:00",
+            "from": "17:00",
+            "to": "21:00",
             "on": false
           },
           {
-            "from": "10:00",
+            "from": "21:00",
             "to": "24:00",
             "on": true
           }
         ],
         "outages": [
           {
-            "from": "09:00",
-            "to": "10:00"
+            "from": "17:00",
+            "to": "21:00"
           }
         ],
         "previousOutages": [
@@ -1818,15 +1681,15 @@
             "to": "10:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "4.2": {
         "isLightOn": true,
         "currentPeriod": {
-          "from": "13:00",
-          "to": "20:00"
+          "from": "00:00",
+          "to": "17:00"
         },
-        "nextChangeAt": "20:00",
+        "nextChangeAt": "17:00",
         "shifted": false,
         "previousEnd": null,
         "previousStart": null,
@@ -1834,38 +1697,24 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "10:00",
+            "to": "17:00",
             "on": true
           },
           {
-            "from": "10:00",
-            "to": "13:00",
+            "from": "17:00",
+            "to": "21:00",
             "on": false
           },
           {
-            "from": "13:00",
-            "to": "20:00",
-            "on": true
-          },
-          {
-            "from": "20:00",
-            "to": "22:00",
-            "on": false
-          },
-          {
-            "from": "22:00",
+            "from": "21:00",
             "to": "24:00",
             "on": true
           }
         ],
         "outages": [
           {
-            "from": "10:00",
-            "to": "13:00"
-          },
-          {
-            "from": "20:00",
-            "to": "22:00"
+            "from": "17:00",
+            "to": "21:00"
           }
         ],
         "previousOutages": [
@@ -1878,7 +1727,7 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "5.1": {
         "isLightOn": false,
@@ -1904,11 +1753,11 @@
           },
           {
             "from": "17:00",
-            "to": "22:00",
+            "to": "21:00",
             "on": true
           },
           {
-            "from": "22:00",
+            "from": "21:00",
             "to": "24:00",
             "on": false
           }
@@ -1919,7 +1768,7 @@
             "to": "17:00"
           },
           {
-            "from": "22:00",
+            "from": "21:00",
             "to": "24:00"
           }
         ],
@@ -1933,7 +1782,7 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "5.2": {
         "isLightOn": false,
@@ -1959,11 +1808,11 @@
           },
           {
             "from": "17:00",
-            "to": "22:00",
+            "to": "21:00",
             "on": true
           },
           {
-            "from": "22:00",
+            "from": "21:00",
             "to": "24:00",
             "on": false
           }
@@ -1974,7 +1823,7 @@
             "to": "17:00"
           },
           {
-            "from": "22:00",
+            "from": "21:00",
             "to": "24:00"
           }
         ],
@@ -1988,7 +1837,7 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "6.1": {
         "isLightOn": false,
@@ -2004,16 +1853,6 @@
         "timeline": [
           {
             "from": "00:00",
-            "to": "06:00",
-            "on": true
-          },
-          {
-            "from": "06:00",
-            "to": "08:00",
-            "on": false
-          },
-          {
-            "from": "08:00",
             "to": "13:00",
             "on": true
           },
@@ -2029,27 +1868,18 @@
           },
           {
             "from": "20:00",
-            "to": "22:00",
-            "on": false
-          },
-          {
-            "from": "22:00",
             "to": "24:00",
-            "on": true
+            "on": false
           }
         ],
         "outages": [
-          {
-            "from": "06:00",
-            "to": "08:00"
-          },
           {
             "from": "13:00",
             "to": "17:00"
           },
           {
             "from": "20:00",
-            "to": "22:00"
+            "to": "24:00"
           }
         ],
         "previousOutages": [
@@ -2066,7 +1896,7 @@
             "to": "22:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       },
       "6.2": {
         "isLightOn": false,
@@ -2121,7 +1951,7 @@
             "to": "24:00"
           }
         ],
-        "updatedAt": "2026-12-12T11:00:48.475Z"
+        "updatedAt": "2026-12-12T11:32:48.485Z"
       }
     }
   },

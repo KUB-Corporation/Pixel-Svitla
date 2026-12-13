@@ -25,6 +25,7 @@ cloudflare-worker/node_modules/
 *.key
 
 # Local builds and temporary files
+APK/
 dist/
 build/
 coverage/

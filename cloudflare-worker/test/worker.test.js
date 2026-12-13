@@ -94,6 +94,74 @@ test("health exposes persisted schedule synchronization metadata", async () => {
   assert.equal(body.sourceStatus, "live");
 });
 
+test("trigger rejects requests when the secret is missing or the Bearer token does not match", async () => {
+  const missingSecretResponse = await worker.fetch(
+    new Request("https://worker.example/trigger", { method: "POST" }),
+    {}
+  );
+  const wrongTokenResponse = await worker.fetch(
+    new Request("https://worker.example/trigger", {
+      method: "POST",
+      headers: { Authorization: "Bearer wrong-secret" }
+    }),
+    { TRIGGER_SECRET: "expected-secret" }
+  );
+  const missingTokenResponse = await worker.fetch(
+    new Request("https://worker.example/trigger", { method: "POST" }),
+    { TRIGGER_SECRET: "expected-secret" }
+  );
+
+  assert.equal(missingSecretResponse.status, 401);
+  assert.equal(wrongTokenResponse.status, 401);
+  assert.equal(missingTokenResponse.status, 401);
+});
+
+test("trigger runs schedule synchronization with a matching Bearer token", async () => {
+  const originalFetch = globalThis.fetch;
+  const values = new Map();
+  const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Kyiv",
+    calendar: "gregory",
+    numberingSystem: "latn",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date())
+    .filter((part) => part.type !== "literal")
+    .map((part) => [part.type, part.value]));
+  const scheduleDate = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+  const sourceDate = `${dateParts.day}.${dateParts.month}.${dateParts.year}`;
+  const currentSourceHtml = sourceHtml.replace("09.12.2026", sourceDate);
+  globalThis.fetch = async () => new Response(currentSourceHtml);
+
+  try {
+    const response = await worker.fetch(
+      new Request("https://worker.example/trigger", {
+        method: "POST",
+        headers: { Authorization: "Bearer expected-secret" }
+      }),
+      {
+        TRIGGER_SECRET: "expected-secret",
+        SCHEDULE_KV: {
+          async get(key) {
+            return values.get(key) || null;
+          },
+          async put(key, value) {
+            values.set(key, JSON.parse(value));
+          }
+        }
+      }
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.status, "updated");
+    assert.equal(body.date, scheduleDate);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("successful unchanged checks advance lastCheckedAt without changing lastUpdatedAt", async () => {
   const now = new Date("2026-12-09T12:00:00.000Z");
   const parsed = parseScheduleHtml(sourceHtml);

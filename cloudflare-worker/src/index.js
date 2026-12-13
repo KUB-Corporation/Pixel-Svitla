@@ -402,6 +402,10 @@ export default {
       if (request.method !== "POST") {
         return jsonResponse({ error: "Use POST /trigger" }, 405);
       }
+      const triggerSecret = env.TRIGGER_SECRET;
+      if (!triggerSecret || request.headers.get("Authorization") !== `Bearer ${triggerSecret}`) {
+        return jsonResponse({ error: "Unauthorized" }, 401);
+      }
       try {
         return jsonResponse(await syncSchedule(env));
       } catch (error) {

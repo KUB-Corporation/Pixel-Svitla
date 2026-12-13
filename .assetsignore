@@ -1,6 +1,7 @@
 .git/
 .github/
 cloudflare-worker/
+APK/
 .editorconfig
 .gitignore
 LICENSE

@@ -1,0 +1,24 @@
+/* === [BLOCK: Десктоп-секція прогнозу на завтра #tomorrowDesktopSection] === */
+.tomorrow-desktop-section {
+  display: none;
+}
+
+.tomorrow-desktop-empty {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.tomorrow-interval-list {
+  margin-top: 14px;
+}
+
+@media (min-width: 1024px) {
+  .tomorrow-desktop-section {
+    display: block;
+  }
+}

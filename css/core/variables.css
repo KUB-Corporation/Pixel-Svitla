@@ -1,0 +1,92 @@
+/* === [CORE: Змінні сучасного dark-UI (поверхні, скруглення, тіні, палітра)] === */
+:root {
+  /* Типографіка */
+  --font-main: 'Golos Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-main);
+  --font-countdown: 'Doto', monospace;
+
+  /* Глибокий темно-синій фон та багаторівневі поверхні */
+  --bg-primary: #0B0D17;
+  --bg-base: #0B0D17;
+  --bg-surface: #121626;
+  --bg-surface-2: #181D31;
+  --bg-surface-hover: #1F253F;
+  --bg-surface-active: #0E111E;
+  --dialog-bg: #121626;
+  --backdrop: rgba(6, 8, 16, 0.72);
+
+  /* Тонкі напівпрозорі обводки */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-main: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --line-soft: var(--border-subtle);
+  --line-strong: var(--border-strong);
+
+  /* Акценти */
+  --accent-primary: #6852F0;
+  --accent-light: #A799FF;
+  --accent-soft: rgba(104, 82, 240, 0.16);
+  --accent-border: rgba(167, 153, 255, 0.34);
+  --focus: #A799FF;
+
+  /* Текст */
+  --text-main: #F4F5FA;
+  --text-soft: #D6D8EA;
+  --text-muted: #9397B8;
+  --muted: var(--text-muted);
+
+  /* Стани електроживлення */
+  --power-on: #58B478;
+  --power-on-soft: rgba(88, 180, 120, 0.14);
+  --power-on-border: rgba(88, 180, 120, 0.32);
+  --power-on-glow: rgba(88, 180, 120, 0.2);
+
+  --power-off: #D95F52;
+  --power-off-soft: rgba(217, 95, 82, 0.14);
+  --power-off-border: rgba(217, 95, 82, 0.34);
+  --power-off-glow: rgba(217, 95, 82, 0.22);
+
+  --power-possible: #6852F0;
+  --power-possible-soft: rgba(104, 82, 240, 0.15);
+  --power-possible-border: rgba(167, 153, 255, 0.38);
+  --power-possible-glow: rgba(104, 82, 240, 0.2);
+
+  --power-unknown: #8A8FB0;
+  --power-unknown-soft: rgba(138, 143, 176, 0.1);
+
+  /* Скруглення */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* М'які багатошарові тіні */
+  --shadow-card:
+    0 12px 32px -6px rgba(0, 0, 0, 0.48),
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-elevated:
+    0 24px 56px -10px rgba(0, 0, 0, 0.68),
+    0 8px 24px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-btn:
+    0 4px 12px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Шкала, світчі, тости */
+  --timeline-track-bg: #181D31;
+  --timeline-seam: #0B0D17;
+  --now-marker-color: #F4F5FA;
+  --switch-track-bg: rgba(255, 255, 255, 0.16);
+  --switch-track-on: var(--accent-primary);
+  --switch-knob: #F4F5FA;
+  --handle: rgba(255, 255, 255, 0.24);
+  --toast-bg: rgba(24, 29, 49, 0.92);
+
+  /* Плавні пружинисті анімації */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-normal: 280ms;
+}

@@ -1,0 +1,22 @@
+/* === [INDEX: Підключення всіх модулів у строгому порядку] === */
+@import 'core/reset.css';
+@import 'core/variables.css';
+@import 'core/fonts.css';
+@import 'core/layout.css';
+
+@import 'header/header.css';
+@import 'header/header-buttons.css';
+
+@import 'sidebar/hero-card.css';
+@import 'sidebar/sidebar-buttons.css';
+
+@import 'main/main-top.css';
+@import 'main/main-top-buttons.css';
+@import 'main/timeline.css';
+@import 'main/intervals.css';
+@import 'main/tomorrow-desktop.css';
+
+@import 'modals/sheet-base.css';
+@import 'modals/queue-dialog.css';
+@import 'modals/settings-dialog.css';
+@import 'modals/toast-ptr.css';

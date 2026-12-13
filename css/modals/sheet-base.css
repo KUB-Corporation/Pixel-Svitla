@@ -1,0 +1,252 @@
+/* === [MODALS: Каркас модальних вікон та шторок з blur-фоном .sheet-dialog] === */
+:root.sheet-open,
+body.sheet-open {
+  overflow: hidden;
+}
+
+.sheet-dialog {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+  -webkit-user-select: none;
+  user-select: none;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  max-width: none;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--backdrop);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-main);
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity 0.25s ease, background-color 0.25s ease;
+}
+
+.sheet-dialog.is-open {
+  contain: layout paint;
+}
+
+.sheet-panel {
+  height: auto;
+  width: min(100%, 560px);
+  max-height: calc(100vh - 56px);
+  max-height: calc(100dvh - 56px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--native-inset-top, 0px))) 20px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--native-inset-bottom, 0px)));
+  border: 1px solid var(--border-main);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background-color: var(--dialog-bg);
+  box-shadow: var(--shadow-elevated);
+  transition:
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, height, max-height;
+}
+
+.sheet-dialog.is-open {
+  display: flex;
+  visibility: visible;
+  pointer-events: auto;
+  animation: backdrop-enter 0.25s ease both;
+}
+
+.sheet-dialog.is-open > .sheet-panel {
+  animation: sheet-enter 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.sheet-dialog.is-open.is-closing {
+  animation: backdrop-exit 0.25s ease both;
+  pointer-events: none;
+}
+
+.sheet-dialog.is-open.is-closing > .sheet-panel {
+  animation: sheet-exit 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.sheet-dialog.dragging {
+  animation: none;
+  transition: none;
+}
+
+.sheet-dialog.dragging > .sheet-panel {
+  animation: none;
+  transition: none;
+}
+
+@keyframes sheet-enter {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-exit {
+  from {
+    transform: translateY(var(--sheet-offset, 0px));
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes modal-enter {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-exit {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdrop-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* === [BLOCK: Повзунок для свайпу вниз .sheet-handle] === */
+.sheet-handle {
+  position: relative;
+  width: 100%;
+  height: 32px;
+  margin: -4px 0 4px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet-handle:active {
+  cursor: grabbing;
+}
+
+.sheet-handle::before {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background-color: var(--handle);
+  content: "";
+}
+
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sheet-heading h2 {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* --- [BTN: Кнопка закриття модального вікна .dialog-close-btn] --- */
+.dialog-close-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-main);
+  background-color: var(--bg-surface-2);
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: var(--shadow-btn);
+  transition:
+    background-color var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dialog-close-btn:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text-main);
+  }
+}
+
+.dialog-close-btn:active {
+  transform: scale(0.97);
+}
+
+.dialog-close-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .sheet-dialog {
+    align-items: center;
+  }
+
+  .sheet-panel {
+    width: min(calc(100% - 48px), 508px);
+    padding: 22px 24px 24px;
+    border: 1px solid var(--border-main);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .sheet-dialog.is-open > .sheet-panel {
+    animation: modal-enter 200ms var(--ease-spring) both;
+  }
+
+  .sheet-dialog.is-open.is-closing > .sheet-panel {
+    animation: modal-exit 160ms ease-in both;
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+
+  .dialog-close-btn {
+    display: grid;
+  }
+}

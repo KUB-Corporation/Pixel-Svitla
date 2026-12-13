@@ -1,0 +1,226 @@
+/* === [MAIN: Контейнер основного графіка #scheduleView] === */
+#scheduleView {
+  display: grid;
+  gap: 14px;
+}
+
+#scheduleView[hidden],
+.intervals-section[hidden],
+.timeline-card[hidden],
+.day-panel[hidden] {
+  display: none !important;
+}
+
+/* === [BLOCK: Верхня панель вибору дня та балансу .day-panel] === */
+.day-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.day-switch {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.day-switch::before {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 16px) / 3);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  box-shadow: var(--shadow-btn);
+  transition: transform var(--dur-normal) var(--ease-spring);
+  content: "";
+  pointer-events: none;
+}
+
+.day-switch[data-active-day="today"]::before {
+  transform: translateX(calc(100% + 4px));
+}
+
+.day-switch[data-active-day="tomorrow"]::before {
+  transform: translateX(calc(200% + 8px));
+}
+
+/* === [BLOCK: Рядок балансу годин та статусу синхронізації .balance-row] === */
+.balance-row {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.balance {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+
+.balance strong {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.balance span {
+  padding: 0 6px;
+  color: var(--text-muted);
+}
+
+.sync-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  margin-left: auto;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sync-status-text {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-status-text.is-error {
+  color: var(--power-off);
+}
+
+.sync-status-text.is-fresh {
+  color: var(--power-on);
+}
+
+/* === [BLOCK: Порожній стан графіка #scheduleEmpty] === */
+.schedule-empty {
+  display: grid;
+  justify-items: center;
+  padding: 28px 20px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.schedule-empty[hidden] {
+  display: none !important;
+}
+
+.schedule-empty-icon {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  color: var(--accent-light);
+}
+
+.schedule-empty h2 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.schedule-empty p {
+  margin: 6px 0 16px;
+  color: var(--text-soft);
+  font-size: 13px;
+  max-width: 320px;
+}
+
+/* === [BLOCK: Заголовки секцій графіка .section-heading] === */
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.timeline-zone,
+.interval-count {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .day-panel {
+    gap: 6px;
+  }
+
+  .balance-row {
+    gap: 6px 8px;
+    padding: 9px 10px;
+  }
+
+  .balance {
+    font-size: 12px;
+  }
+
+  .sync-status-text {
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(15px, 4.7vw, 17px);
+  }
+}
+
+@container (max-width: 340px) {
+  .balance {
+    flex-basis: 100%;
+  }
+
+  .sync-status-wrap {
+    margin-left: auto;
+  }
+
+  #syncRefreshButton {
+    display: none;
+  }
+}

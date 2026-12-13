@@ -1,0 +1,265 @@
+/* === [BLOCK: Картка 24-годинної шкали #timelineCard] === */
+.timeline-card {
+  padding: 20px;
+  border: 1px solid var(--border-main);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.timeline-wrap {
+  position: relative;
+  margin: 16px 0 14px;
+}
+
+.timeline-track-area {
+  position: relative;
+}
+
+.timeline-top-labels {
+  position: relative;
+  display: none;
+  height: 18px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+}
+
+.timeline-wrap.has-top-labels .timeline-top-labels {
+  display: block;
+}
+
+/* === [BLOCK: 24-годинна шкала .timeline] === */
+.timeline {
+  position: relative;
+  display: block;
+  height: 28px;
+  overflow: hidden;
+  border: 1px solid var(--border-main);
+  border-radius: 6px;
+  background-color: var(--timeline-track-bg);
+}
+
+.timeline-segment {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 2px;
+  border: 0;
+  transition: opacity var(--dur-fast) var(--ease-smooth), filter var(--dur-fast) var(--ease-smooth);
+}
+
+.timeline-segment.has-seam::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background-color: var(--timeline-seam);
+  content: "";
+}
+
+.timeline-segment.is-past {
+  opacity: 0.56;
+}
+
+.timeline-segment.changed {
+  filter: brightness(1.1);
+}
+
+.timeline-segment.on {
+  background-color: var(--power-on);
+}
+
+.timeline-segment.off {
+  background-color: var(--power-off);
+}
+
+.timeline-segment.possible {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--power-possible),
+    var(--power-possible) 5px,
+    rgba(11, 13, 23, 0.35) 5px,
+    rgba(11, 13, 23, 0.35) 10px
+  );
+}
+
+.timeline-segment.unknown {
+  background-color: var(--power-unknown);
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-segment {
+    cursor: pointer;
+  }
+
+  .timeline-segment:hover {
+    opacity: 1 !important;
+    filter: brightness(1.16);
+  }
+}
+
+/* === [BLOCK: Тултіп сегмента .timeline-tooltip] === */
+.timeline-tooltip {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  z-index: 15;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+}
+
+/* === [BLOCK: Маркер поточного часу .now-marker] === */
+.now-marker {
+  position: absolute;
+  z-index: 4;
+  top: -4px;
+  height: 36px;
+  left: var(--now-marker-pct, 0%);
+  width: 2.5px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background-color: var(--now-marker-color);
+  box-shadow: 0 0 0 1.5px var(--bg-base);
+  pointer-events: none;
+}
+
+.now-marker::before {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background-color: var(--now-marker-color);
+  box-shadow: 0 0 0 1.5px var(--bg-base);
+  content: "";
+}
+
+/* === [BLOCK: Годинні мітки та зарубки .hour-labels] === */
+.hour-labels {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+}
+
+.hour-label {
+  position: absolute;
+  color: var(--text-muted);
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.hour-labels .hour-label {
+  bottom: 0;
+}
+
+.timeline-top-labels .hour-label {
+  top: 0;
+}
+
+.boundary-tick {
+  position: absolute;
+  width: 1.5px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background-color: var(--text-muted);
+  opacity: 0.72;
+}
+
+.hour-labels .boundary-tick {
+  top: 0;
+}
+
+.timeline-top-labels .boundary-tick {
+  bottom: 0;
+}
+
+.hour-label[hidden],
+.boundary-tick[hidden] {
+  display: none;
+}
+
+.hour-label.is-power-on {
+  color: var(--power-on);
+}
+
+.boundary-tick.is-power-on {
+  background-color: var(--power-on);
+  opacity: 0.95;
+}
+
+.timeline-empty {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* === [BLOCK: Легенда станів шкали .legend] === */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.legend-on { background-color: var(--power-on); }
+.legend-off { background-color: var(--power-off); }
+.legend-possible { background-color: var(--power-possible); }
+.legend-unknown { background-color: var(--power-unknown); }
+
+@media (max-width: 480px) {
+  .timeline-card {
+    min-width: 0;
+    padding: 16px 14px;
+  }
+
+  .timeline-wrap {
+    min-width: 0;
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

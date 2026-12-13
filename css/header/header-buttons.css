@@ -1,0 +1,117 @@
+/* === [HEADER BUTTONS: Спільні стилі кнопок хедера] === */
+.queue-pill,
+.icon-button {
+  min-height: 42px;
+  border: 1px solid var(--border-main);
+  background-color: var(--bg-surface-2);
+  box-shadow: var(--shadow-btn);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-smooth),
+    border-color var(--dur-fast) var(--ease-smooth),
+    color var(--dur-fast) var(--ease-smooth);
+}
+
+/* --- [BTN: Кнопка вибору черги #queueButton] --- */
+.queue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.queue-prefix {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#queueValue {
+  color: var(--accent-light);
+  font-weight: 700;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  margin-top: -2px;
+  border-right: 1.8px solid var(--text-soft);
+  border-bottom: 1.8px solid var(--text-soft);
+  transform: rotate(45deg);
+  display: inline-block;
+}
+
+/* --- [BTN: Іконкова кнопка (налаштування / поділитися)] --- */
+.icon-button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  place-items: center;
+  color: var(--text-soft);
+}
+
+.icon-button svg {
+  filter: none;
+  text-shadow: none;
+  transform: none;
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+
+.icon-button:active svg {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .queue-pill:hover,
+  .icon-button:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text-main);
+  }
+}
+
+.queue-pill:active,
+.icon-button:active {
+  transform: scale(0.97);
+  background-color: var(--bg-surface-active);
+}
+
+.icon-button:focus-visible,
+.queue-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- [ANIM: Безперервне плавне обертання іконки оновлення] --- */
+.refresh-icon {
+  display: block;
+  transform-origin: center;
+}
+
+.is-loading .refresh-icon,
+.is-spinning .refresh-icon,
+.refresh-icon.is-spinning {
+  animation: spinSmooth 0.85s linear infinite;
+}
+
+@keyframes spinSmooth {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 370px) {
+  .queue-prefix {
+    display: none;
+  }
+}

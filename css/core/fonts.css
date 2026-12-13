@@ -1,0 +1,70 @@
+/* === [FONTS: Сучасний шрифт інтерфейсу Golos Text + Doto для таймера] === */
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../fonts/golos-text-400.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../../fonts/golos-text-500.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../fonts/golos-text-600.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../fonts/golos-text-700.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../fonts/doto-600.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../fonts/doto-700.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../../fonts/doto-800.ttf') format('truetype');
+}
+
+/* === [TYPOGRAPHY: Чиста сучасна типографіка інтерфейсу] === */
+body {
+  font-family: var(--font-main);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* === [FONT: Допоміжний клас піксельного шрифту виключно для таймера] === */
+.countdown-pixel {
+  font-family: var(--font-countdown);
+  font-variant-numeric: tabular-nums;
+}

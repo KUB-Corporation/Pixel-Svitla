@@ -1,0 +1,139 @@
+/* --- [BTN: Вкладки перемикача днів Вчора / Сьогодні / Завтра .day-tab] --- */
+.day-tab {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  padding: 6px 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) var(--ease-smooth),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+.day-tab.active {
+  color: var(--text-main);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .day-tab:not(.active):hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--text-soft);
+  }
+}
+
+.published-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  vertical-align: 2px;
+  background-color: var(--accent-light);
+}
+
+.published-dot[hidden] {
+  display: none !important;
+}
+
+/* --- [BTN: Кнопка "Поділитися" #shareButton] --- */
+.share-button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+}
+
+/* --- [BTN: Кнопка оновлення в рядку балансу #syncRefreshButton] --- */
+.sync-refresh-btn {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  color: var(--text-soft);
+  box-shadow: var(--shadow-btn);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sync-refresh-btn:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text-main);
+  }
+}
+
+.sync-refresh-btn.is-done {
+  border-color: var(--power-on-border);
+  background-color: var(--power-on-soft);
+  color: var(--power-on);
+  box-shadow: 0 0 14px var(--power-on-glow);
+}
+
+/* --- [BTN: Кнопка оновлення у порожньому стані #scheduleRefreshButton] --- */
+.schedule-empty button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-soft);
+  color: var(--accent-light);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-btn);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .schedule-empty button:hover {
+    background-color: var(--accent-primary);
+    color: var(--text-main);
+  }
+}
+
+.day-tab:active,
+.share-button:active,
+.sync-refresh-btn:active,
+.schedule-empty button:active {
+  transform: scale(0.95);
+}
+
+.day-tab:focus-visible,
+.share-button:focus-visible,
+.sync-refresh-btn:focus-visible,
+.schedule-empty button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .day-tab {
+    min-height: 42px;
+    padding: 6px 4px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 370px) {
+  .day-tab {
+    font-size: 12px;
+  }
+}

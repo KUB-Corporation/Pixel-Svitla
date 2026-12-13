@@ -1,0 +1,58 @@
+/* === [MODAL: Сітка вибору черги (1.1–6.2) #queueGrid] === */
+.queue-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+/* --- [BTN: Кнопка підчерги у модалці .queue-option] --- */
+.queue-option {
+  min-height: 48px;
+  border: 1px solid var(--border-main);
+  border-radius: 14px;
+  background-color: var(--bg-surface-2);
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-btn);
+  transition:
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .queue-option:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+.queue-option:active {
+  transform: scale(0.97);
+}
+
+.queue-option.selected {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent-light);
+}
+
+.queue-option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .queue-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (max-width: 370px) {
+  .queue-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -1,0 +1,248 @@
+/* === [SIDEBAR: Hero-картка поточного статусу] === */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--border-main);
+  border-top: 3px solid var(--hero-stripe, var(--power-unknown));
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface);
+  background-image: radial-gradient(
+    ellipse 85% 55% at 50% -10%,
+    var(--hero-glint, transparent) 0%,
+    transparent 72%
+  );
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--dur-normal) var(--ease-smooth),
+    box-shadow var(--dur-normal) var(--ease-smooth),
+    background-color var(--dur-normal) var(--ease-smooth);
+}
+
+/* === [STATE: Стани Hero-картки (on / off / possible / unknown)] === */
+.hero-card.state-on {
+  --hero-stripe: var(--power-on);
+  --hero-glint: var(--power-on-glow);
+  border-color: var(--power-on-border);
+  border-top: 3px solid var(--power-on);
+}
+
+.hero-card.state-off {
+  --hero-stripe: var(--power-off);
+  --hero-glint: var(--power-off-glow);
+  border-color: var(--power-off-border);
+  border-top: 3px solid var(--power-off);
+}
+
+.hero-card.state-possible {
+  --hero-stripe: var(--power-possible);
+  --hero-glint: var(--power-possible-glow);
+  border-color: var(--power-possible-border);
+  border-top: 3px solid var(--power-possible);
+}
+
+.hero-card.state-unknown {
+  --hero-stripe: var(--power-unknown);
+  --hero-glint: transparent;
+}
+
+/* === [BLOCK: Верхній рядок Hero-картки (бейдж + час оновлення)] === */
+.hero-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+
+/* === [BLOCK: Бейдж поточного статусу (pill)] === */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-pill);
+  background-color: var(--power-unknown-soft);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    color var(--dur-normal) var(--ease-smooth),
+    border-color var(--dur-normal) var(--ease-smooth),
+    background-color var(--dur-normal) var(--ease-smooth);
+}
+
+.status-badge i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.hero-card.state-on .status-badge {
+  background-color: var(--power-on-soft);
+  border-color: var(--power-on-border);
+  color: var(--power-on);
+}
+
+.hero-card.state-on .status-badge i {
+  box-shadow: 0 0 8px var(--power-on-glow);
+}
+
+.hero-card.state-off .status-badge {
+  background-color: var(--power-off-soft);
+  border-color: var(--power-off-border);
+  color: var(--power-off);
+}
+
+.hero-card.state-off .status-badge i {
+  box-shadow: 0 0 8px var(--power-off-glow);
+}
+
+.hero-card.state-possible .status-badge {
+  background-color: var(--power-possible-soft);
+  border-color: var(--power-possible-border);
+  color: var(--accent-light);
+}
+
+.updated-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* === [BLOCK: Основна подія та піксельний таймер div#countdown] === */
+.hero-primary {
+  margin-top: 18px;
+}
+
+.hero-caption {
+  min-height: 18px;
+  margin: 0 0 4px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.next-event {
+  margin: 0;
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.next-event .power-on-time {
+  color: var(--power-on);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Піксельний шрифт ВИКЛЮЧНО для таймера зворотного відліку */
+div#countdown {
+  margin: 10px 0 18px;
+  color: var(--text-main);
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-countdown);
+  font-size: clamp(36px, 11vw, 52px);
+  font-weight: 800;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 22px rgba(104, 82, 240, 0.32);
+  white-space: nowrap;
+}
+
+.hero-card.state-on div#countdown {
+  text-shadow: 0 0 20px var(--power-on-glow);
+}
+
+.hero-card.state-off div#countdown {
+  text-shadow: 0 0 20px var(--power-off-glow);
+}
+
+.hero-card.state-possible div#countdown {
+  text-shadow: 0 0 20px var(--power-possible-glow);
+}
+
+/* === [BLOCK: Плавний скруглений прогрес-бар] === */
+.hero-progress-group {
+  margin-top: 14px;
+}
+
+.progress-track {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface-2);
+}
+
+.progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--power-unknown);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-normal) var(--ease-smooth);
+}
+
+.hero-card.state-on .progress-fill {
+  background-color: var(--power-on);
+  box-shadow: 0 0 12px var(--power-on-glow);
+}
+
+.hero-card.state-off .progress-fill {
+  background-color: var(--power-off);
+  box-shadow: 0 0 12px var(--power-off-glow);
+}
+
+.hero-card.state-possible .progress-fill {
+  background-color: var(--power-possible);
+  box-shadow: 0 0 12px var(--power-possible-glow);
+}
+
+.progress-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .hero-card {
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  div#countdown {
+    font-size: clamp(32px, 12vw, 42px);
+  }
+}
+
+@media (max-width: 360px) {
+  div#countdown {
+    font-size: 32px;
+  }
+}

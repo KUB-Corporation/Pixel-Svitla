@@ -1,0 +1,274 @@
+/* === [MODAL: Налаштування сповіщень та діагностика #settingsDialog] === */
+.settings-dialog > .sheet-panel,
+.settings-dialog.is-half > .sheet-panel {
+  padding-top: 12px;
+  height: 52vh;
+  height: 52dvh;
+  max-height: 52vh;
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+
+.settings-dialog.is-expanded > .sheet-panel {
+  height: calc(92vh - env(safe-area-inset-top, 0px));
+  height: calc(92dvh - env(safe-area-inset-top, 0px));
+  max-height: calc(92vh - env(safe-area-inset-top, 0px));
+  max-height: calc(92dvh - env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 768px) {
+  .settings-dialog > .sheet-panel,
+  .settings-dialog.is-half > .sheet-panel,
+  .settings-dialog.is-expanded > .sheet-panel {
+    padding-top: 22px;
+    height: auto;
+    max-height: calc(100vh - 56px);
+    max-height: calc(100svh - 56px);
+  }
+}
+
+/* === [BLOCK: Картка перемикачів сповіщень .settings-card] === */
+.settings-card {
+  display: grid;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settings-copy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-copy strong,
+.settings-copy small {
+  display: block;
+}
+
+.settings-copy strong {
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.settings-copy small {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.settings-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-soft);
+  color: var(--accent-light);
+}
+
+/* --- [BTN/TOGGLE: Плавний капсульний тумблер .switch] --- */
+.switch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+  flex: none;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.switch-track {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background-color: var(--switch-track-bg);
+  transition: background-color var(--dur-normal) var(--ease-smooth);
+}
+
+.switch-track::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--switch-knob);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.32);
+  transition: transform var(--dur-normal) var(--ease-spring);
+  content: "";
+}
+
+.switch input:checked + .switch-track {
+  background-color: var(--switch-track-on);
+}
+
+.switch input:checked + .switch-track::after {
+  transform: translateX(20px);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.notification-note {
+  margin: 10px 2px 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* === [BLOCK: Кнопки дій у налаштуваннях .settings-actions] === */
+.settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* --- [BTN: Кнопки "Оновити графік зараз" / "Тестове сповіщення" .settings-action-btn] --- */
+.settings-action-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-btn);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+.settings-action-btn.primary {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent-light);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-action-btn:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+.settings-action-btn:active {
+  transform: scale(0.95);
+}
+
+.settings-action-btn.is-done {
+  border-color: var(--power-on-border);
+  background-color: var(--power-on-soft);
+  color: var(--power-on);
+  box-shadow: var(--shadow-btn);
+}
+
+/* === [BLOCK: Блок діагностики .diagnostics-box] === */
+.diagnostics-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  box-shadow: var(--shadow-card);
+}
+
+.diag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.diag-row span {
+  color: var(--text-muted);
+}
+
+.diag-row strong {
+  color: var(--text-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.diag-row a {
+  color: var(--accent-light);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.diag-row a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .settings-card,
+  .diagnostics-box,
+  .settings-actions {
+    min-width: 0;
+  }
+
+  .settings-row {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .settings-copy {
+    gap: 10px;
+  }
+
+  .diag-row {
+    min-width: 0;
+  }
+
+  .diag-row strong,
+  .diag-row a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 440px) {
+  .settings-actions {
+    grid-template-columns: 1fr;
+  }
+}

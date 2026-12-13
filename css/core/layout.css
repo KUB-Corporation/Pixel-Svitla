@@ -1,0 +1,127 @@
+/* === [LAYOUT: Темний фон і адаптивна сітка сторінки] === */
+:root,
+html,
+body {
+  background-color: var(--bg-primary);
+  color-scheme: dark;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(104, 82, 240, 0.16), transparent 70%),
+    radial-gradient(circle at 85% 85%, rgba(88, 66, 227, 0.08), transparent 52%);
+  color: var(--text-main);
+  overflow-x: clip;
+}
+
+/* === [BLOCK: Надзаголовок секцій .eyebrow] === */
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* === [BLOCK: Головний контейнер і сітка dashboard] === */
+.container {
+  width: calc(100% - 28px);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.main-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.dashboard-sidebar,
+.dashboard-main {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+/* === [BLOCK: Підпис джерела даних] === */
+.source-note {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (min-width: 481px) {
+  .container {
+    width: calc(100% - 40px);
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .main-container {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    width: calc(100% - 64px);
+  }
+
+  .main-container {
+    grid-template-columns: minmax(340px, 392px) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .dashboard-sidebar {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    width: min(1120px, calc(100% - 64px));
+  }
+}
+
+@media (display-mode: standalone) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
+@media (display-mode: fullscreen) {
+  html,
+  body {
+    width: 100%;
+    min-height: 100%;
+    min-height: 100svh;
+  }
+
+  .container {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

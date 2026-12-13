@@ -1,3 +1,7 @@
 .git/
 .github/
 cloudflare-worker/
+.editorconfig
+.gitignore
+LICENSE
+README.md
